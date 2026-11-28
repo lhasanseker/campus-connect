@@ -47,7 +47,7 @@ def _complement(me: PView, other: PView) -> tuple[list[str], list[str]]:
             from ..text_utils import norm
             if norm(need) in offers:
                 out.append(offers[norm(need)])
-            elif embeddings.mode == "embedding" and sims[i].max() > 0.72:
+            elif embeddings.mode == "embedding" and sims[i].max() > 0.86:
                 out.append(offer_names[int(sims[i].argmax())])
     return sorted(set(got_proj)), sorted(set(got_learn) - set(got_proj))
 

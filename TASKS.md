@@ -13,24 +13,24 @@
 - [x] Arama + Türkçe sıralama
 - [x] Demo e-posta import endpoint
 - [x] Backend pytest
-- [ ] Mobil: tema, bileşenler, API katmanı, oturum
-- [ ] Mobil: giriş, kayıt, onboarding
-- [ ] Mobil: sekmeler (Duyurular, Network) + sağ üst avatar
-- [ ] Mobil: duyurular Tümü/Kişiselleştirilmiş + kart + detay + orijinal metin
-- [ ] Mobil: demo e-posta aktarma
-- [ ] Mobil: network öneriler + arama + öğrenci profili + mailto/kopyala
-- [ ] Mobil: kendi profilim, profil düzenleme, proje ekle/düzenle/sil
+- [x] Mobil: tema, bileşenler, API katmanı, oturum
+- [x] Mobil: giriş, kayıt, onboarding
+- [x] Mobil: sekmeler (Duyurular, Network) + sağ üst avatar
+- [x] Mobil: duyurular Tümü/Kişiselleştirilmiş + kart + detay + orijinal metin
+- [x] Mobil: demo e-posta aktarma
+- [x] Mobil: network öneriler + arama + öğrenci profili + mailto/kopyala
+- [x] Mobil: kendi profilim, profil düzenleme, proje ekle/düzenle/sil
 - [ ] Uçtan uca demo senaryoları doğrulama
 
 ## P1
-- [x] Tamamlayıcı yetkinlik eşleştirmesi (backend)
-- [x] Kaydedilen duyurular (backend)
-- [x] Okundu/okunmadı (backend)
-- [ ] Acil / süresi geçmiş etiketleri, son tarih önceliği
+- [x] Tamamlayıcı yetkinlik eşleştirmesi 
+- [x] Kaydedilen duyurular 
+- [x] Okundu/okunmadı 
+- [x] Acil / süresi geçmiş etiketleri, son tarih önceliği
 - [ ] AI ölçüm scripti + sonuçlar
 
 ## P2
 - [x] Tekrarlanan duyuru tespiti (backend, embedding ≥0.92)
-- [ ] Kategori filtresi
-- [ ] Hazır e-posta konu/taslak
-- [ ] Başlatma scripti
+- [x] Kategori filtresi
+- [x] Hazır e-posta konu/taslak (mailto, kullanıcı onayıyla)
+- [x] Başlatma scripti (start.ps1)
