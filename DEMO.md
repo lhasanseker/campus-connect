@@ -7,14 +7,14 @@ Diğer tüm sentetik hesapların şifresi de `Demo1234!` (ör. `mert.kaya@…`, 
 ## 1. Duyuru kaçırma (Senaryo 1–2)
 1. Duyurular → **✨ Kişiselleştirilmiş**: kartlarda AI özeti, tarih/yer/son başvuru, uyum skoru ve "Neden önerildi?".
 2. **📥 Demo: e-posta aktar** → "Otonom Robot Yarışması 2027" → **Aktar & analiz et**. Analiz o anda çalışır (~50-200 ms). Başlık, kategori, tarih (23 Ocak 2027 10:00), yer, son başvuru (5 Ocak 2027) ve koşullar çıkarılır.
-3. "Mobil Uygulama Geliştirici Stajyer Alımı" örneğini aktarın → Elif'in kişiselleştirilmiş akışına girer (React Native, Staj tercihi).
-4. Bir karttan **Detaylar** → "Orijinal e-posta" → **Göster**: özet ile orijinal metni karşılaştırın, kısalma oranı ve analiz yöntemi görünür.
+3. "Mobil Uygulama Geliştirici Stajyer Alımı" örneğini aktarın → Elif'in kişiselleştirilmiş akışına girer (React Native, mobil uygulama ilgisi).
+4. Bir karttan **Detaylar** → "Orijinal e-posta" → **Göster**: özet ile orijinal metni karşılaştırın; e-postadaki bağlantılar tıklanabilir.
 5. Uygunluk: Tümü'nde "Yazılım Stajı Programı" kartında "⚠ Yalnızca 4. sınıf" uyarısı var; 3. sınıf Elif'in kişiselleştirilmiş akışında yok.
 
 ## 2. Dinamik kişiselleştirme (Senaryo 3)
 1. Sağ üst avatar → **Profili düzenle** → İlgi alanlarına "Kendin ekle" ile **Robotik**, teknolojilere **Arduino** yazıp ekleyin → Kaydet. (Kaydetmeden geri dönerseniz "Kaydedilmemiş değişiklikler" uyarısı çıkar.)
 2. Kişiselleştirilmiş: "Arduino ile Robotik Atölyesi", "Teknofest Robotik…" ve aktarıldıysa "Otonom Robot Yarışması" yeni olarak görünür.
-3. Network: Kerem, Mert, Emre gibi Arduino/robotik öğrencileri öneriler arasında belirir ("İkiniz de Robotik, Arduino ile ilgileniyorsunuz").
+3. Network: Kerem, Mert, Emre gibi Arduino/robotik öğrencileri öneriler arasında belirir; kartlarında yalnızca ortak alanlar (Robotik, Arduino…) renkli görünür.
 
 ## 3. Keşif ve iletişim (Senaryo 4–5)
 1. Network → arama: **React Native** → "9 sonuç bulundu"; Türkçe alfabetik: Ahmet, Can, Çağla, İrem, Kerem, Melis, Ömer, Şule, Umut. Kartlarda yalnızca sorguyla eşleşen alanlar görünür.
