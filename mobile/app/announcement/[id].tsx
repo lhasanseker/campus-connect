@@ -2,27 +2,27 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { DeadlineBadge, InfoLine } from '../../components/AnnouncementCard';
-import { Button, Card, ChipRow, ErrorState, Loading, ScoreBadge, SectionTitle, notify } from '../../components/ui';
+import { Button, Divider, ErrorState, Icon, Loading, ScoreBadge, notify } from '../../components/ui';
 import { fmtDate } from '../../constants/format';
-import { CATEGORY_COLORS, C, S } from '../../constants/theme';
+import { C, S, T } from '../../constants/theme';
 import { api } from '../../services/api';
 import type { AnnouncementDetail } from '../../types/api';
 
-const GROUP_LABEL: Record<string, string> = { interests: 'İlgi alanları', skilltech: 'Yetkinlik & teknoloji', academic: 'Akademik uygunluk',
-  opportunity: 'Fırsat tercihleri', projects: 'Projeler', career: 'Kariyer & öğrenme' };
+const GROUP_LABEL: Record<string, string> = { interests: 'İlgi alanları', skilltech: 'Yetkinlik ve teknoloji', academic: 'Akademik uygunluk',
+  projects: 'Projeler', career: 'Kariyer ve öğrenme' };
 
 /** Orijinal e-posta metni; içindeki bağlantılar korunur ve tıklanabilir */
 function LinkifiedText({ text }: { text: string }) {
   const parts = text.split(/(https?:\/\/[^\s<>()"']+)/g);
   return (
-    <Text style={{ color: C.text, marginTop: S.sm, lineHeight: 20 }}>
+    <Text style={[T.body, { color: C.text, marginTop: S.sm }]}>
       {parts.map((part, i) => {
         if (!/^https?:\/\//.test(part)) return <Text key={i}>{part}</Text>;
         const trail = part.match(/[.,;:!?]+$/)?.[0] ?? '';
         const url = trail ? part.slice(0, -trail.length) : part;
         return (
           <Text key={i}>
-            <Text style={{ color: C.primary, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>{trail}
+            <Text style={{ color: C.navy, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>{trail}
           </Text>
         );
       })}
@@ -46,8 +46,9 @@ export default function AnnouncementDetailScreen() {
   };
   useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const wrap = { padding: S.xl, paddingBottom: 60, maxWidth: 760, width: '100%' as const, alignSelf: 'center' as const };
   if (error) return <ErrorState message={error} onRetry={load} />;
-  if (!a) return <Loading />;
+  if (!a) return <View style={wrap}><Loading /></View>;
   const m = a.match;
   const toggleSave = async () => {
     try { a.is_saved ? await api.unsave(a.id) : await api.save(a.id); setA({ ...a, is_saved: !a.is_saved }); }
@@ -55,64 +56,66 @@ export default function AnnouncementDetailScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: S.lg, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={{ color: CATEGORY_COLORS[a.category] ?? C.muted, fontWeight: '800', fontSize: 12, textTransform: 'uppercase' }}>{a.category}</Text>
-          <DeadlineBadge a={a} />
-        </View>
-        <Text style={{ fontSize: 21, fontWeight: '800', color: C.text, marginTop: 6 }}>{a.title}</Text>
-        {a.sender ? <Text style={{ color: C.muted, marginTop: 2 }}>{a.sender}</Text> : null}
-        <View style={{ backgroundColor: C.aiSoft, borderRadius: 12, padding: 12, marginTop: S.md }}>
-          <Text style={{ color: C.ai, fontSize: 11, fontWeight: '800' }}>✨ AI ÖZETİ</Text>
-          <Text style={{ color: C.text, fontSize: 15, lineHeight: 22, marginTop: 4 }}>{a.summary}</Text>
-        </View>
-        <SectionTitle>Çıkarılan bilgiler</SectionTitle>
-        <InfoLine icon="📅" label="Etkinlik tarihi" value={fmtDate(a.event_date)} />
-        <InfoLine icon="🕒" label="Saat" value={a.event_time} />
-        <InfoLine icon="📍" label="Yer" value={a.location} />
-        <InfoLine icon="⏳" label="Son başvuru" value={fmtDate(a.deadline)} />
-        <InfoLine icon="🎯" label="Hedef kitle" value={a.target_audience} />
-        <InfoLine icon="📋" label="Koşullar" value={a.requirements} />
-        <View style={{ marginTop: S.md }}><ChipRow items={a.tags} tone="primary" small /></View>
-        <Button title={a.is_saved ? '★ Kaydedildi' : '☆ Kaydet'} onPress={toggleSave} variant="outline" style={{ marginTop: S.lg }} />
-      </Card>
+    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={wrap}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={[T.overline, { flex: 1 }]}>{a.category}</Text>
+        <DeadlineBadge a={a} />
+      </View>
+      <Text style={[T.screenTitle, { fontSize: 25, lineHeight: 31, marginTop: S.sm }]}>{a.title}</Text>
+      {a.sender ? <Text style={[T.meta, { marginTop: 4 }]}>{a.sender}</Text> : null}
+
+      <Text style={[T.body, { fontSize: 16, lineHeight: 24, color: C.text, marginTop: S.xl }]}>{a.summary}</Text>
+
+      <View style={{ marginTop: S.lg, paddingVertical: S.sm }}>
+        <InfoLine icon="calendar" label="Etkinlik tarihi" value={fmtDate(a.event_date)} />
+        <InfoLine icon="clock" label="Saat" value={a.event_time} />
+        <InfoLine icon="map-pin" label="Yer" value={a.location} />
+        <InfoLine icon="flag" label="Son başvuru" value={a.deadline ? `Son başvuru ${fmtDate(a.deadline)}` : null} danger={a.deadline_status === 'soon'} />
+        <InfoLine icon="users" label="Hedef kitle" value={a.target_audience} />
+        <InfoLine icon="check-square" label="Koşullar" value={a.requirements} />
+      </View>
+      {a.tags.length ? <Text style={[T.caption, { marginTop: S.sm }]}>{a.tags.join('  ·  ')}</Text> : null}
+
+      <Button title={a.is_saved ? 'Kaydedildi' : 'Kaydet'} icon="bookmark" onPress={toggleSave}
+        variant={a.is_saved ? 'primary' : 'outline'} style={{ marginTop: S.xl }} />
 
       {m ? (
-        <Card highlight>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: C.ai }}>Neden önerildi?</Text>
-            <ScoreBadge score={m.score} />
+        <View style={{ marginTop: S.xxl }}>
+          <Divider />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: S.xl }}>
+            <Text style={T.section}>Neden önerildi</Text>
+            <ScoreBadge score={m.score} label="profil uyumu" />
           </View>
-          {!m.eligible ? <Text style={{ color: C.danger, fontWeight: '700', marginTop: S.sm }}>⚠ {m.eligibility_note}</Text> : null}
-          {m.reasons.length ? m.reasons.map(r => <Text key={r} style={{ color: C.text, marginTop: 6 }}>• {r}</Text>)
-            : <Text style={{ color: C.muted, marginTop: 6 }}>Profilinle belirgin bir eşleşme bulunamadı.</Text>}
-          <View style={{ marginTop: S.md, gap: 4 }}>
-            {Object.entries(m.breakdown).map(([k, v]) => (
-              <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ width: 140, fontSize: 12, color: C.muted }}>{GROUP_LABEL[k] ?? k}</Text>
-                <View style={{ flex: 1, height: 6, backgroundColor: '#EDE9FE', borderRadius: 3 }}>
-                  <View style={{ width: `${v}%`, height: 6, backgroundColor: C.ai, borderRadius: 3 }} />
+          {!m.eligible ? <Text style={[T.meta, { color: C.danger, marginTop: S.sm }]}>{m.eligibility_note}</Text> : null}
+          {m.reasons.length ? m.reasons.map(r => <Text key={r} style={[T.body, { marginTop: S.sm }]}>{r}</Text>)
+            : <Text style={[T.meta, { marginTop: S.sm }]}>Profilinle belirgin bir eşleşme bulunamadı.</Text>}
+          <View style={{ marginTop: S.lg, gap: 10 }}>
+            {Object.entries(m.breakdown).filter(([k]) => GROUP_LABEL[k]).map(([k, v]) => (
+              <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text style={[T.caption, { width: 140 }]}>{GROUP_LABEL[k]}</Text>
+                <View style={{ flex: 1, height: 3, backgroundColor: C.subtle, borderRadius: 2 }}>
+                  <View style={{ width: `${v}%`, height: 3, backgroundColor: C.navy, borderRadius: 2 }} />
                 </View>
-                <Text style={{ width: 32, fontSize: 11, color: C.muted, textAlign: 'right' }}>{v}</Text>
               </View>
             ))}
           </View>
-        </Card>
+        </View>
       ) : null}
 
-      <Card>
-        <Pressable onPress={() => setShowOriginal(s => !s)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: C.text }}>📧 Orijinal e-posta</Text>
-          <Text style={{ color: C.primary, fontWeight: '700' }}>{showOriginal ? 'Gizle' : 'Göster'}</Text>
+      <View style={{ marginTop: S.xxl }}>
+        <Divider />
+        <Pressable onPress={() => setShowOriginal(s => !s)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingVertical: S.lg }, pressed && { opacity: 0.7 }]}>
+          <Icon name="mail" size={17} color={C.text} />
+          <Text style={[T.bodyStrong, { flex: 1, marginLeft: 10 }]}>Orijinal e-posta</Text>
+          <Icon name={showOriginal ? 'chevron-up' : 'chevron-down'} size={18} color={C.muted} />
         </Pressable>
         {showOriginal ? (
-          <View style={{ marginTop: S.md }}>
-            <Text style={{ color: C.muted, fontSize: 12 }}>Konu: {a.original_subject}</Text>
+          <View style={{ backgroundColor: C.bgSecondary, borderRadius: 12, padding: S.lg }}>
+            <Text style={T.caption}>Konu: {a.original_subject}</Text>
             <LinkifiedText text={a.original_content} />
           </View>
         ) : null}
-      </Card>
+      </View>
     </ScrollView>
   );
 }

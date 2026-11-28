@@ -26,15 +26,6 @@ export const FIELD_PLACEHOLDERS: Record<TagField, string> = {
   technologies: 'ör. Python', learning: 'ör. Görüntü işleme', languages: 'ör. İngilizce B2',
 };
 
-// Kategori renkleri (profil satırları ve network eşleşme etiketleri ortak kullanır)
-export const FIELD_COLORS: Record<string, string> = {
-  interests: '#4F46E5', interest: '#4F46E5',
-  hobbies: '#DB2777', hobby: '#DB2777',
-  skills: '#0284C7', skill: '#0284C7',
-  abilities: '#D97706', ability: '#D97706',
-  technologies: '#7C3AED', technology: '#7C3AED',
-  learning: '#0D9488',
-  languages: '#475569', language: '#475569',
-  collab: '#16A34A', complementary: '#16A34A',
-  project: '#EA580C', academic: '#64748B',
-};
+// Kategori renkleri kaldırıldı: profil ve kart metinleri nötr; tür bilgisi başlıkla verilir
+const N = '#111827';
+export const FIELD_COLORS: Record<string, string> = new Proxy({}, { get: () => N }) as Record<string, string>;

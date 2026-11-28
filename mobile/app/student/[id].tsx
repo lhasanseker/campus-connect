@@ -19,7 +19,7 @@ export default function Student() {
   if (error) return <ErrorState message={error} onRetry={load} />;
   if (!p) return <Loading />;
   return (
-    <ScrollView contentContainerStyle={{ padding: S.lg, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+    <ScrollView contentContainerStyle={{ padding: S.xl, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
       <ProfileView p={p} actions={<ContactButtons email={p.email} toName={p.first_name} fromName={me ? `${me.first_name} ${me.last_name}` : undefined} />} />
     </ScrollView>
   );

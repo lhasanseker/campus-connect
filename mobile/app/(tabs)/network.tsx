@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { StudentCard } from '../../components/StudentCard';
-import { EmptyState, ErrorState, Loading, styles as ui } from '../../components/ui';
-import { C, S } from '../../constants/theme';
+import { AppHeader, EmptyState, ErrorState, Loading, ProfileAvatarButton, SearchBar } from '../../components/ui';
+import { C, S, T } from '../../constants/theme';
 import { useAuth } from '../../hooks/useAuth';
 import { api } from '../../services/api';
 import type { StudentCard as SC } from '../../types/api';
 
 export default function Network() {
-  const { version } = useAuth();
+  const { version, profile } = useAuth();
   const [q, setQ] = useState('');
   const [items, setItems] = useState<SC[] | null>(null);
   const [error, setError] = useState('');
@@ -30,28 +30,26 @@ export default function Network() {
   }, [q, version, load]);
 
   return (
-    <FlatList
-      data={items ?? []}
-      keyExtractor={s => String(s.user_id)}
-      contentContainerStyle={{ padding: S.lg, maxWidth: 760, width: '100%', alignSelf: 'center' }}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={
-        <View style={{ marginBottom: S.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TextInput value={q} onChangeText={setQ} placeholder="Öğrenci, yetkinlik, teknoloji veya proje ara… (ör. React Native)"
-              placeholderTextColor="#94A3B8" style={[ui.input, { flex: 1 }]} autoCorrect={false} />
-            {q ? <Pressable onPress={() => setQ('')} style={{ position: 'absolute', right: 12 }} hitSlop={10}>
-              <Text style={{ fontSize: 18, color: C.muted }}>✕</Text></Pressable> : null}
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <AppHeader title="Network" subtitle="Kampüsteki doğru insanlar"
+        right={profile ? <ProfileAvatarButton first={profile.first_name} last={profile.last_name} /> : null} />
+      <FlatList
+        data={items ?? []}
+        keyExtractor={s => String(s.user_id)}
+        contentContainerStyle={{ paddingHorizontal: S.xl, paddingBottom: 120, maxWidth: 760, width: '100%', alignSelf: 'center' }}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View style={{ marginBottom: S.md }}>
+            <SearchBar value={q} onChangeText={setQ} placeholder="Öğrenci, yetkinlik, teknoloji veya proje ara" />
+            {searching && items ? <Text style={[T.meta, { marginTop: S.md }]}>{items.length} sonuç bulundu</Text> : null}
+            {!searching ? <Text style={[T.section, { marginTop: S.xl, fontSize: 17 }]}>Senin için öneriler</Text> : null}
           </View>
-          {searching && items ? (
-            <Text style={{ color: C.muted, fontSize: 13, marginTop: S.sm, fontWeight: '600' }}>{items.length} sonuç bulundu</Text>
-          ) : null}
-        </View>
-      }
-      renderItem={({ item }) => <StudentCard s={item} />}
-      ListEmptyComponent={error ? <ErrorState message={error} onRetry={() => load(q)} /> : !items ? <Loading />
-        : <EmptyState icon="🔍" title={searching ? 'Sonuç bulunamadı' : 'Henüz öneri yok'}
-            text={searching ? 'Farklı bir anahtar kelime dene.' : 'Profiline ilgi alanı ve teknoloji ekle.'} />}
-    />
+        }
+        renderItem={({ item }) => <StudentCard s={item} searching={searching} />}
+        ListEmptyComponent={error ? <ErrorState message={error} onRetry={() => load(q)} /> : !items ? <Loading />
+          : <EmptyState icon={searching ? 'search' : 'users'} title={searching ? 'Sonuç bulunamadı' : 'Henüz öneri yok'}
+              text={searching ? 'Farklı bir anahtar kelime dene.' : 'Profiline ilgi alanı ve teknoloji ekle.'} />}
+      />
+    </View>
   );
 }

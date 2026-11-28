@@ -11,10 +11,10 @@ export default function MyProfile() {
   useFocusEffect(useCallback(() => { refreshProfile().catch(() => {}); }, [])); // eslint-disable-line react-hooks/exhaustive-deps
   if (!profile) return <Loading />;
   return (
-    <ScrollView contentContainerStyle={{ padding: S.lg, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
-      <ProfileView p={profile} own actions={<Button title="✎ Profili düzenle" onPress={() => router.push('/profile/edit')} />} />
+    <ScrollView contentContainerStyle={{ padding: S.lg, paddingHorizontal: S.xl, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+      <ProfileView p={profile} own actions={<Button title="Profili düzenle" icon="edit-2" variant="outline" onPress={() => router.push('/profile/edit')} />} />
       <View style={{ marginTop: S.xl }}>
-        <Button title="Çıkış yap" variant="danger" onPress={async () => { if (await confirmAsk('Çıkış', 'Çıkış yapmak istiyor musun?')) logout(); }} />
+        <Button title="Çıkış yap" icon="log-out" variant="danger" onPress={async () => { if (await confirmAsk('Çıkış', 'Çıkış yapmak istiyor musun?')) logout(); }} />
       </View>
     </ScrollView>
   );

@@ -46,3 +46,12 @@
 - [x] Kompakt profil görünümü (ortak bileşen)
 - [x] Proje formu: placeholder, duruma bağlı bağlantı (frontend + backend), serbest teknoloji/yetkinlik
 - [x] Network: sade kartlar (yalnızca eşleşen alanlar), "N sonuç bulundu"
+
+## v3 Arayüz revizyonu (premium tasarım sistemi) — doğrulandı
+- [x] Merkezi tema: beyaz zemin, siyah/lacivert/antrasit/gri; tipografi, spacing, radius, gölge, ikon ve animasyon tokenları (`constants/theme.ts`)
+- [x] Emojiler tamamen kaldırıldı; tek ikon seti: Feather (`@expo/vector-icons`, Expo Go'da hazır)
+- [x] Yüzen yarı saydam alt navigasyon (kayan seçim göstergesi), segment kontrol (kayan gösterge, 200 ms)
+- [x] Duyuru kartları ve detay: nötr kategori, tek tip başlık, outline meta ikonları, sade gerekçe yüzeyi, küçük uyum skoru
+- [x] Network: arama çubuğu, düz metin eşleşme grupları, Profili Gör (ikincil) / E-posta ile Ulaş (ana) hiyerarşisi
+- [x] Portfolyo tarzı profil (kendi + başka öğrenci), proje kartları, bordo çıkış/silme
+- [x] Skeleton yükleme, ikonlu boş/hata durumları, odak vurgulu formlar

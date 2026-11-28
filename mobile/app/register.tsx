@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Card, Field } from '../components/ui';
+import { Button, Card, Field, Icon } from '../components/ui';
 import { C, S } from '../constants/theme';
 import { useAuth } from '../hooks/useAuth';
 import { api } from '../services/api';
@@ -41,7 +41,7 @@ export default function Register() {
         <Pressable onPress={() => setConsent(c => !c)} style={{ flexDirection: 'row', gap: S.sm, alignItems: 'flex-start', marginBottom: S.lg }}>
           <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.primary, backgroundColor: consent ? C.primary : C.card,
             alignItems: 'center', justifyContent: 'center' }}>
-            {consent ? <Text style={{ color: '#fff', fontWeight: '800' }}>✓</Text> : null}
+            {consent ? <Icon name="check" size={14} color="#fff" /> : null}
           </View>
           <Text style={{ flex: 1, color: C.text, fontSize: 13 }}>
             Profilimin diğer öğrencilere görünmesini ve üniversite e-posta adresimle bana ulaşılabilmesini onaylıyorum.

@@ -20,9 +20,9 @@ export default function Saved() {
   };
   return (
     <FlatList data={items ?? []} keyExtractor={a => String(a.id)}
-      contentContainerStyle={{ padding: S.lg, maxWidth: 760, width: '100%', alignSelf: 'center' }}
+      contentContainerStyle={{ padding: S.xl, maxWidth: 760, width: '100%', alignSelf: 'center' }}
       renderItem={({ item }) => <AnnouncementCard a={item} onToggleSave={unsave} />}
       ListEmptyComponent={error ? <ErrorState message={error} onRetry={load} /> : !items ? <Loading />
-        : <EmptyState icon="☆" title="Henüz kaydedilen duyuru yok" text="Duyuru kartlarındaki ☆ Kaydet ile ilgilendiklerini buraya ekleyebilirsin." />} />
+        : <EmptyState icon="bookmark" title="Henüz kaydedilen duyuru yok" text="Duyuru kartlarındaki kaydet simgesiyle ilgilendiğin duyuruları buraya ekleyebilirsin." />} />
   );
 }

@@ -30,8 +30,8 @@ export function ContactButtons({ email, toName, fromName }: { email: string | nu
   if (!email) return null;
   return (
     <View style={{ flexDirection: 'row', gap: S.sm }}>
-      <Button title="✉ E-posta ile Ulaş" small onPress={() => openMail(email, toName, fromName)} style={{ flex: 1 }} />
-      <Button title="Kopyala" small variant="ghost" onPress={() => copyEmail(email)} />
+      <Button title="E-posta ile Ulaş" icon="mail" onPress={() => openMail(email, toName, fromName)} style={{ flex: 1 }} />
+      <Button title="Kopyala" icon="copy" variant="outline" onPress={() => copyEmail(email)} />
     </View>
   );
 }
