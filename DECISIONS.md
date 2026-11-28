@@ -18,4 +18,8 @@
 | D14 | `HF_HUB_OFFLINE=1` varsayılan | Demo sırasında internet gerektirmesin (model önbellekte) |
 | D15 | Kişiselleştirilmiş akış: eşik 38, son başvurusu geçmişler ve tekrarlar hariç, ≤7 gün kalanlara +8 | Gereksinim 7.2/7.7; eşik seed verisinde elle denenerek seçildi |
 | D16 | Mobil tek `ui.tsx` bileşen dosyası, ek UI kütüphanesi yok; tab ikonları emoji | Bağımlılık ve kurulum süresi |
+| D18 | v2: Fırsat tercihleri kaldırıldı; ağırlıklar ilgi .30, yetkinlik+teknoloji .30, akademik .20, proje .12, kariyer/öğrenme .08 | Kullanıcı kararı; kaldırılan %15 orantılı dağıtıldı. Ölçüm sonrası: beklenen duyurular 8/8, dışarıda kalması gerekenler 6/6 (değişmedi) |
+| D19 | v2: Sınıf 0=Hazırlık…6; eski 5=YL/6=Doktora anlamı kaldırıldı; analizörde "lisansüstü"→5/6 eşlemesi silindi | Tıp vb. 6 yıllık programlar |
+| D20 | v2: Eski iş birliği değerleri açılışta yeni sabitlere taşınır (`_migrate_collab`), DB sıfırlanmaz; fırsat etiketleri DB'de kalır ama kullanılmaz | Veri kaybı olmasın |
+| D21 | v2: Kart eşleşmeleri backend'de üretilir (`StudentCard.matches`) | Sabit değil; gerçek profil karşılaştırması/arama sonucu |
 | D17 | Embedding önbelleği yalnızca bellekte (DB tablosu yok) | 30 duyuru + 26 profil birkaç saniyede yeniden hesaplanıyor |

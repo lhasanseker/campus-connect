@@ -32,7 +32,7 @@ def test_profile_and_projects(client):
     p = r.json()
     assert p["completed"] and p["interests"] == ["Robotik"]
     assert client.put("/profile/me", headers=h, json={"grade": 9}).status_code == 422
-    assert client.put("/profile/me", headers=h, json={"github_url": "javascript:alert(1)"}).status_code == 422
+    assert client.put("/profile/me", headers=h, json={"linkedin_url": "javascript:alert(1)"}).status_code == 422
     pr = client.post("/projects", headers=h, json={"title": "Test Robot", "description": "d", "status": "idea",
                                                    "technologies": ["Arduino"], "looking_for_teammates": True,
                                                    "required_skills": ["Elektronik"]})
@@ -83,13 +83,12 @@ def test_dynamic_personalization(client):
                                                "grade": 2, "interests": ["Müzik"], "hobbies": ["Müzik"]})
     before = {a["title"] for a in client.get("/announcements?filter=personalized", headers=h).json()}
     net_before = [s["user_id"] for s in client.get("/network/recommendations?limit=5", headers=h).json()]
-    client.put("/profile/me", headers=h, json={"interests": ["Müzik", "Robotik"], "technologies": ["Arduino"],
-                                               "opportunities": ["Yarışma", "Eğitim"]})
+    client.put("/profile/me", headers=h, json={"interests": ["Müzik", "Robotik"], "technologies": ["Arduino"]})
     after = {a["title"] for a in client.get("/announcements?filter=personalized", headers=h).json()}
     net_after = client.get("/network/recommendations?limit=5", headers=h).json()
     assert any("Arduino" in t or "Robot" in t for t in after - before), (before, after)
     assert [s["user_id"] for s in net_after] != net_before
-    assert any("Arduino" in (s["technologies"]) for s in net_after)
+    assert any(m["value"] == "Arduino" for s in net_after for m in s["matches"])
 
 
 def test_network_complementary(client, demo_headers):
@@ -138,3 +137,42 @@ def test_save_and_read(client, demo_headers):
     assert client.get(f"/announcements/{aid}", headers=demo_headers).json()["is_read"] is True
     client.delete(f"/announcements/{aid}/save", headers=demo_headers)
     assert client.get("/announcements/saved", headers=demo_headers).json() == []
+
+
+# ---- v2 gereksinimleri (PROJECT.md Ek B)
+def test_v2_grade_collab_github(client):
+    h = login(client, REG["email"], REG["password"])
+    assert client.put("/profile/me", headers=h, json={"grade": 0}).json()["completed"] is True  # Hazırlık
+    assert client.put("/profile/me", headers=h, json={"grade": 6}).status_code == 200
+    assert client.put("/profile/me", headers=h, json={"grade": 7}).status_code == 422
+    assert client.put("/profile/me", headers=h, json={"collab": ["Kendi uydurduğum durum"]}).status_code == 422
+    bad = ["Şu anda iş birliğine açık değilim", "Öğretmeye açığım"]
+    assert client.put("/profile/me", headers=h, json={"collab": bad}).status_code == 422
+    ok = client.put("/profile/me", headers=h, json={"collab": ["Öğretmeye açığım", "Mentorluk vermeye açığım"]}).json()
+    assert ok["collab"] == ["Öğretmeye açığım", "Mentorluk vermeye açığım"]
+    assert "github_url" not in ok and "opportunities" not in ok
+
+
+def test_v2_project_url_rule(client):
+    h = login(client, REG["email"], REG["password"])
+    p = client.post("/projects", headers=h, json={"title": "Bitirme Tezi", "status": "in_progress",
+                                                  "url": "https://example.com/tez"}).json()
+    assert p["url"] == "https://example.com/tez"
+    p2 = client.put(f"/projects/{p['id']}", headers=h, json={"status": "idea"}).json()
+    assert p2["url"] is None
+    p3 = client.put(f"/projects/{p['id']}", headers=h, json={"status": "done"}).json()
+    assert p3["url"] is None  # fikir aşamasında silinen bağlantı geri gelmez
+    client.delete(f"/projects/{p['id']}", headers=h)
+
+
+def test_v2_cards_show_only_matches(client, demo_headers):
+    me = client.get("/profile/me", headers=demo_headers).json()
+    mine = {x.lower() for f in ("interests", "hobbies", "skills", "abilities", "technologies", "learning") for x in me[f]}
+    needs = {s.lower() for p in me["projects"] for s in p["required_skills"]}
+    for s in client.get("/network/recommendations", headers=demo_headers).json():
+        assert set(s) >= {"user_id", "first_name", "last_name", "department", "grade", "matches"}
+        assert "interests" not in s and "about" not in s
+        for m in s["matches"]:
+            assert m["value"].lower() in mine | needs, m
+    r = client.get("/network/search?q=arduino", headers=demo_headers).json()
+    assert r and all(any("arduino" in m["value"].lower() for m in s["matches"]) for s in r)

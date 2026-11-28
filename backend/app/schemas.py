@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from .vocab import COLLAB_OPTIONS, NOT_OPEN
+
 
 def _clean_list(v):
     if v is None:
@@ -43,10 +45,9 @@ class ProfileIn(BaseModel):
     last_name: str | None = Field(None, min_length=1, max_length=60)
     faculty: str | None = Field(None, max_length=120)
     department: str | None = Field(None, max_length=120)
-    grade: int | None = Field(None, ge=1, le=6)
+    grade: int | None = Field(None, ge=0, le=6)  # 0 = Hazırlık
     about: str | None = Field(None, max_length=600)
     career_goals: str | None = Field(None, max_length=400)
-    github_url: str | None = None
     linkedin_url: str | None = None
     contact_visible: bool | None = None
     profile_visible: bool | None = None
@@ -56,13 +57,24 @@ class ProfileIn(BaseModel):
     abilities: list[str] | None = None
     technologies: list[str] | None = None
     learning: list[str] | None = None
-    opportunities: list[str] | None = None
     languages: list[str] | None = None
     collab: list[str] | None = None
 
     check_lists = field_validator("interests", "hobbies", "skills", "abilities", "technologies", "learning",
-                             "opportunities", "languages", "collab")(_clean_list)
-    check_urls = field_validator("github_url", "linkedin_url")(_url)
+                             "languages", "collab")(_clean_list)
+    check_urls = field_validator("linkedin_url")(_url)
+
+    @field_validator("collab")
+    @classmethod
+    def check_collab(cls, v):
+        if v is None:
+            return v
+        bad = [x for x in v if x not in COLLAB_OPTIONS]
+        if bad:
+            raise ValueError(f"Geçersiz iş birliği durumu: {bad[0]}")
+        if NOT_OPEN in v and len(v) > 1:
+            raise ValueError("'Şu anda iş birliğine açık değilim' diğer seçeneklerle birlikte seçilemez")
+        return v
 
 
 class ProjectIn(BaseModel):

@@ -28,7 +28,53 @@ def recommendations(limit: int = Query(20, ge=1, le=50), user: User = Depends(ge
         m = nm.match(me, ov, vm, nm.field_vectors(ov))
         out.append((m["score"], u, m))
     out.sort(key=lambda x: -x[0])
-    return [student_card(u, m) for _, u, m in out[:limit]]
+    return [student_card(u, m, _rec_matches(m)) for _, u, m in out[:limit]]
+
+
+def _rec_matches(m: dict) -> list[dict]:
+    """Kartta gösterilecek, mevcut kullanıcıyla gerçekten eşleşen alanlar (renk için tür bilgisiyle)."""
+    out, seen = [], set()
+    for typ, vals in (("complementary", m["complementary"]), ("interest", m["common"]["interests"]),
+                      ("technology", m["common"]["technologies"]), ("skill", m["common"]["skills"]),
+                      ("learning", m["common"]["learning"]), ("hobby", m["common"]["hobbies"])):
+        for v in vals:
+            if norm(v) not in seen:
+                seen.add(norm(v))
+                out.append({"type": typ, "value": v})
+    return out[:6]
+
+
+SEARCH_FIELDS = (("interests", "interest"), ("technologies", "technology"), ("skills", "skill"),
+                 ("abilities", "ability"), ("hobbies", "hobby"), ("learning", "learning"))
+
+
+def _search_matches(u: User, nq: str, tokens: list[str]) -> list[dict]:
+    """Aranan ifadeyle eşleşen profil bilgileri (eşleşmeyenler karta eklenmez)."""
+    d = profile_dict(u, -1)
+    hit = lambda x: bool(x) and (nq in norm(x) or all(t in norm(x) for t in tokens))  # noqa: E731
+    out, seen = [], set()
+
+    def add(typ, v):
+        if norm(v) not in seen:
+            seen.add(norm(v))
+            out.append({"type": typ, "value": v})
+    for f, typ in SEARCH_FIELDS:
+        for v in d[f]:
+            if hit(v):
+                add(typ, v)
+    for p in d["projects"]:
+        for v in p["technologies"]:
+            if hit(v):
+                add("technology", v)
+        for v in p["required_skills"]:
+            if hit(v):
+                add("skill", v)
+        if hit(p["title"]) or hit(p["description"]):
+            add("project", p["title"])
+    for f in ("department", "faculty"):
+        if hit(d[f]):
+            add("academic", d[f])
+    return out[:6]
 
 
 def _haystack(u: User) -> str:
@@ -53,4 +99,4 @@ def search(q: str = Query(..., max_length=80), user: User = Depends(get_current_
         if nq in h or all(t in h for t in tokens):
             res.append(u)
     res.sort(key=lambda u: (tr_sort_key(u.first_name), tr_sort_key(u.last_name)))
-    return [student_card(u, None) for u in res]
+    return [student_card(u, None, _search_matches(u, nq, tokens)) for u in res]

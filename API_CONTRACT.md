@@ -29,15 +29,15 @@ type Profile = {
   user_id: number;
   first_name: string; last_name: string;
   email: string | null;              // contact_visible=false ve başkasıysa null
-  faculty: string | null; department: string | null; grade: number | null;   // 1-4, 5=Yüksek Lisans, 6=Doktora
+  faculty: string | null; department: string | null; grade: number | null;   // 0=Hazırlık, 1-6. sınıf (v2)
   about: string | null; career_goals: string | null;
-  github_url: string | null; linkedin_url: string | null;
+  linkedin_url: string | null;              // v2: github_url kaldırıldı
   contact_visible: boolean; profile_visible: boolean;
   completed: boolean;                // zorunlu alanlar dolu mu
   interests: string[]; hobbies: string[]; skills: string[]; abilities: string[];
-  technologies: string[]; learning: string[]; opportunities: string[];
+  technologies: string[]; learning: string[];   // v2: opportunities kaldırıldı
   languages: string[];               // "İngilizce B2"
-  collab: string[];                  // 5.11 sabitleri
+  collab: string[];                  // v2: yalnızca 12 sabit seçenek (app/vocab.py COLLAB_OPTIONS); 'Şu anda iş birliğine açık değilim' tek başına
   projects: Project[];
 };
 
@@ -78,12 +78,13 @@ type AnnouncementDetail = Announcement & {
   analysis_ms: number;
 };
 
+// v2: sade kart — yalnızca eşleşen alanlar
+type CardMatch = { type: "interest"|"technology"|"skill"|"ability"|"hobby"|"learning"|"complementary"|"project"|"academic"; value: string };
 type StudentCard = {
   user_id: number; first_name: string; last_name: string;
   faculty: string | null; department: string | null; grade: number | null;
-  about: string | null;
-  interests: string[]; technologies: string[]; skills: string[]; collab: string[];
   email: string | null;
+  matches: CardMatch[];              // öneride: mevcut kullanıcıyla ortak/tamamlayıcı alanlar; aramada: sorguyla eşleşen alanlar (en çok 6)
   match: NetworkMatch | null;        // aramada null
 };
 
@@ -125,7 +126,7 @@ Yanıt `201`: `{ "access_token": string, "token_type": "bearer", "user": UserPub
   "interests": [], "hobbies": [], "skills": [], "abilities": [], "technologies": [],
   "learning": [], "opportunities": [], "languages": [], "collab": [] }
 ```
-Kurallar: `grade` 1-6; URL'ler `http(s)://`; etiketler kırpılır, boşlar ve tekrarlar atılır, her biri ≤ 50 karakter. `completed` = ad, soyad, fakülte, bölüm, sınıf dolu.
+Kurallar: `grade` 0-6 (0=Hazırlık); `collab` sabit seçenekler dışı veya 'açık değilim' + başka seçenek → 422; `github_url`/`opportunities` artık yok sayılır; URL'ler `http(s)://`; etiketler kırpılır, boşlar ve tekrarlar atılır, her biri ≤ 50 karakter. `completed` = ad, soyad, fakülte, bölüm, sınıf dolu.
 Yanıt `200 Profile`. Yan etki: kullanıcının profil embedding önbelleği geçersiz kılınır.
 
 ### `GET /profiles/{id}` → `200 Profile` (görünür alanlar) · `404` yoksa veya `profile_visible=false`
@@ -134,6 +135,7 @@ Yanıt `200 Profile`. Yan etki: kullanıcının profil embedding önbelleği ge�
 - `GET /projects/me` → `200 Project[]`
 - `POST /projects` istek: `{ "title": string(3-100), "description": string(≤1000), "status": ProjectStatus, "url": string|null, "looking_for_teammates": bool, "technologies": string[], "required_skills": string[] }` → `201 Project`
 - `PUT /projects/{id}` aynı gövde (kısmi) → `200 Project` · başkasınınsa `403`
+- v2: `status="idea"` iken `url` her zaman `null` kaydedilir ve döner (frontend de bu durumda alanı göstermez)
 - `DELETE /projects/{id}` → `204` · başkasınınsa `403`
 
 ### Duyurular

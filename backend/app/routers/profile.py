@@ -24,7 +24,7 @@ def update_me(body: ProfileIn, user: User = Depends(get_current_user), db: Sessi
     for f in ("first_name", "last_name"):
         if data.get(f):
             setattr(user, f, data[f].strip())
-    for f in ("faculty", "department", "grade", "about", "career_goals", "github_url", "linkedin_url",
+    for f in ("faculty", "department", "grade", "about", "career_goals", "linkedin_url",
               "contact_visible", "profile_visible"):
         if f in data:
             val = data[f]

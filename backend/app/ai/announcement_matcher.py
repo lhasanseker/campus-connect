@@ -4,13 +4,14 @@ from datetime import date
 
 from ..models import Announcement
 from ..text_utils import norm
-from ..vocab import CATEGORIES, GENERAL
+from ..vocab import GENERAL
 from .embedding_service import embeddings
 from .profile_text import PView, join
 
-WEIGHTS = {"interests": 0.25, "skilltech": 0.25, "academic": 0.20, "opportunity": 0.15, "projects": 0.10, "career": 0.05}
+# Fırsat tercihleri kaldırıldı (Ek B-4); ağırlığı diğer gruplara orantılı dağıtıldı
+WEIGHTS = {"interests": 0.30, "skilltech": 0.30, "academic": 0.20, "projects": 0.12, "career": 0.08}
 THRESHOLD = 38  # kişiselleştirilmiş akışa girme eşiği (0-100)
-GRADE_LABEL = {5: "yüksek lisans", 6: "doktora"}
+GRADE_LABEL = {0: "hazırlık"}
 
 
 def _ann_text(a: Announcement) -> str:
@@ -34,7 +35,7 @@ def _overlap(terms: dict[str, str], ann_norm: str, ann_tags: set[str]) -> list[s
 
 def check_eligibility(a: Announcement, v: PView) -> tuple[bool, str | None]:
     p = v.user.profile
-    if a.eligible_grades and p and p.grade:
+    if a.eligible_grades and p and p.grade is not None:
         if p.grade not in a.eligible_grades:
             gl = ", ".join(GRADE_LABEL.get(g, f"{g}. sınıf") for g in a.eligible_grades)
             return False, f"Yalnızca {gl} öğrencilerine açık; sınıfın uygun değil."
@@ -93,20 +94,12 @@ def match(a: Announcement, v: PView, ann_vec=None) -> dict:
         acad = min(1.0, acad + 0.15)
     breakdown["academic"] = acad
 
-    # Fırsat tercihi
-    cat_opps = CATEGORIES.get(a.category, {}).get("opps", [])
-    my_opps = v.get("opportunities")
-    common_opp = [o for o in cat_opps if norm(o) in {norm(x) for x in my_opps}]
-    breakdown["opportunity"] = 1.0 if common_opp else (0.3 if not my_opps and cat_opps else 0.0)
-
     score = sum(WEIGHTS[g] * breakdown.get(g, 0) for g in WEIGHTS) * 100
 
     if matched.get("interests"):
         reasons.insert(0, f"İlgi alanların ve hobilerinle eşleşiyor: {join(matched['interests'][:4])}.")
     if matched.get("skilltech"):
         reasons.append(f"Bildiğin teknoloji/yetkinliklerle ilgili: {join(matched['skilltech'][:4])}.")
-    if common_opp:
-        reasons.append(f"Fırsat tercihlerinde \"{common_opp[0]}\" var.")
     if breakdown.get("projects", 0) > 0.5 and v.project_titles:
         reasons.append(f"\"{v.project_titles[0]}\" projenle benzer konuda.")
     if matched.get("career"):

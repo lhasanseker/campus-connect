@@ -63,12 +63,6 @@ export default function Announcements() {
           </Pressable>
         ) : null}
       </View>
-      {filter === 'personalized' && items ? (
-        <Text style={{ color: C.muted, fontSize: 12, marginBottom: S.sm }}>
-          Profiline göre yapay zekâ ile seçilen {items.length} duyuru · skorlar algoritmik profil uyum skorudur
-          {health ? ` · ${health.ai_mode === 'embedding' ? 'çok dilli embedding modeli' : 'TF-IDF yedek modu'}` : ''}
-        </Text>
-      ) : null}
     </View>
   );
 
@@ -82,7 +76,7 @@ export default function Announcements() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(true); setRefreshing(false); }} />}
       ListEmptyComponent={error ? <ErrorState message={error} onRetry={() => load()} /> : !items ? <Loading text="Duyurular analiz ediliyor…" />
         : <EmptyState icon="📭" title={filter === 'personalized' ? 'Sana uygun duyuru bulunamadı' : 'Duyuru yok'}
-            text={filter === 'personalized' ? 'Profiline ilgi alanı, teknoloji ve fırsat tercihleri ekleyerek önerileri geliştirebilirsin.' : undefined} />}
+            text={filter === 'personalized' ? 'Profiline ilgi alanı ve teknoloji ekleyerek önerileri geliştirebilirsin.' : undefined} />}
     />
   );
 }

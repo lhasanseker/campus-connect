@@ -39,7 +39,7 @@ def run_seed(reset: bool = False):
             # Gerçek kişilere ait olabilecek GitHub/LinkedIn bağlantıları bilinçli olarak eklenmez
             for field, ttype in (("interests", "interest"), ("hobbies", "hobby"), ("skills", "skill"),
                                  ("abilities", "ability"), ("technologies", "technology"), ("learning", "learning"),
-                                 ("opportunities", "opportunity"), ("languages", "language"), ("collab", "collab")):
+                                 ("languages", "language"), ("collab", "collab")):
                 u.tags.extend(ProfileTag(tag_type=ttype, value=v) for v in s[field])
             for p in s["projects"]:
                 pr = Project(title=p["title"], description=p["description"], status=p["status"],

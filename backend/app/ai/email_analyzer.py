@@ -216,8 +216,6 @@ def _find_eligibility(sents: list[str]) -> tuple[list[int] | None, list[str] | N
             grades.update(range(g, 5) if re.search(rf"{g}\.\s*sınıf\s+ve\s+üzeri", low) else {g})
         if "son sınıf" in low:
             grades.add(4)
-        if "lisansüstü" in low or "yüksek lisans" in low:
-            grades.update({5, 6})
         for u in re.findall(r"((?:[A-ZÇĞİÖŞÜ][\wçğıöşü\-]+\s+){1,3}(?:Fakültesi|Mühendisliği|Bölümü))", s):
             units.append(u.strip())
     return (sorted(grades) or None), (units or None)

@@ -7,5 +7,5 @@ export default function Onboarding() {
   const { profile, setProfile } = useAuth();
   if (!profile) return <Loading />;
   return <ProfileForm initial={profile} compact submitLabel="Kaydet ve başla"
-    onSubmit={async p => setProfile(await api.updateMe(p))} />;
+    onSave={async p => setProfile(await api.updateMe(p))} />;
 }

@@ -12,6 +12,12 @@
 - Küçük anlamlı commit'ler. Gereksiz refactor yok.
 - Expo SDK 58: paket eklerken `npx expo install`, `mobile/AGENTS.md`'deki Expo notlarına uy.
 
+## Önemli tuzaklar
+- **Metro (Expo) OneDrive klasöründe dosya değişikliklerini İZLEMİYOR**: kod değiştirince Expo'yu durdurup `npx expo start --web --clear` ile yeniden başlatın, yoksa eski paket sunulur.
+- Backend `--reload` olmadan çalışıyor: Python değişikliğinden sonra yeniden başlatın.
+- Expo SDK 58'de kaydedilmemiş değişiklik koruması için `usePreventRemove` (expo-router'dan) kullanılır; `beforeRemove` dinleyicisi web'de tetiklenmedi.
+- E2E/manuel testler demo hesabını değiştirir; demo öncesi `.\start.ps1 -Web -Reset` veya yalnızca Elif'i seed değerlerine API ile geri yükleyin.
+
 ## Ortam
 - Python venv (OneDrive dışında): `C:\Users\hasan\.venvs\campus-connect\Scripts\python.exe` (Python 3.12, torch CPU, sentence-transformers kurulu)
 - Backend: `cd backend; <venv python> -m uvicorn app.main:app --host 0.0.0.0 --port 8000`

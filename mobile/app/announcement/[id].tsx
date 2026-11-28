@@ -11,6 +11,25 @@ import type { AnnouncementDetail } from '../../types/api';
 const GROUP_LABEL: Record<string, string> = { interests: 'İlgi alanları', skilltech: 'Yetkinlik & teknoloji', academic: 'Akademik uygunluk',
   opportunity: 'Fırsat tercihleri', projects: 'Projeler', career: 'Kariyer & öğrenme' };
 
+/** Orijinal e-posta metni; içindeki bağlantılar korunur ve tıklanabilir */
+function LinkifiedText({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s<>()"']+)/g);
+  return (
+    <Text style={{ color: C.text, marginTop: S.sm, lineHeight: 20 }}>
+      {parts.map((part, i) => {
+        if (!/^https?:\/\//.test(part)) return <Text key={i}>{part}</Text>;
+        const trail = part.match(/[.,;:!?]+$/)?.[0] ?? '';
+        const url = trail ? part.slice(0, -trail.length) : part;
+        return (
+          <Text key={i}>
+            <Text style={{ color: C.primary, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>{trail}
+          </Text>
+        );
+      })}
+    </Text>
+  );
+}
+
 export default function AnnouncementDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [a, setA] = useState<AnnouncementDetail | null>(null);
@@ -55,14 +74,8 @@ export default function AnnouncementDetailScreen() {
         <InfoLine icon="⏳" label="Son başvuru" value={fmtDate(a.deadline)} />
         <InfoLine icon="🎯" label="Hedef kitle" value={a.target_audience} />
         <InfoLine icon="📋" label="Koşullar" value={a.requirements} />
-        {[a.event_date, a.event_time, a.location, a.deadline, a.target_audience, a.requirements].some(x => !x) ? (
-          <Text style={{ color: C.muted, fontSize: 12, marginTop: 6 }}>E-postada bulunmayan bilgiler gösterilmez; yapay zekâ eksik bilgi uydurmaz.</Text>
-        ) : null}
         <View style={{ marginTop: S.md }}><ChipRow items={a.tags} tone="primary" small /></View>
-        <View style={{ flexDirection: 'row', gap: S.sm, marginTop: S.lg }}>
-          {a.application_url ? <Button title="Başvuru bağlantısı ↗" onPress={() => Linking.openURL(a.application_url!)} style={{ flex: 1 }} /> : null}
-          <Button title={a.is_saved ? '★ Kaydedildi' : '☆ Kaydet'} onPress={toggleSave} variant="outline" style={{ flex: 1 }} />
-        </View>
+        <Button title={a.is_saved ? '★ Kaydedildi' : '☆ Kaydet'} onPress={toggleSave} variant="outline" style={{ marginTop: S.lg }} />
       </Card>
 
       {m ? (
@@ -85,7 +98,6 @@ export default function AnnouncementDetailScreen() {
               </View>
             ))}
           </View>
-          <Text style={{ color: C.muted, fontSize: 11, marginTop: S.sm }}>Skor, algoritmanın ürettiği profil uyum skorudur; başvuru başarı olasılığı değildir.</Text>
         </Card>
       ) : null}
 
@@ -97,11 +109,7 @@ export default function AnnouncementDetailScreen() {
         {showOriginal ? (
           <View style={{ marginTop: S.md }}>
             <Text style={{ color: C.muted, fontSize: 12 }}>Konu: {a.original_subject}</Text>
-            <Text style={{ color: C.text, marginTop: S.sm, lineHeight: 20 }}>{a.original_content}</Text>
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: S.md }}>
-              Orijinal {a.original_content.length} karakter → özet {a.summary.length} karakter (%{Math.round(100 - (a.summary.length / a.original_content.length) * 100)} kısalma)
-              {'\n'}Analiz: {a.analysis_method} · {a.analysis_ms} ms
-            </Text>
+            <LinkifiedText text={a.original_content} />
           </View>
         ) : null}
       </Card>

@@ -7,7 +7,7 @@ from ..models import Announcement, Project, User
 def project_dict(p: Project) -> dict:
     return {
         "id": p.id, "user_id": p.user_id, "title": p.title, "description": p.description, "status": p.status,
-        "url": p.url, "looking_for_teammates": p.looking_for_teammates,
+        "url": None if p.status == "idea" else p.url, "looking_for_teammates": p.looking_for_teammates,
         "technologies": [t.value for t in p.technologies], "required_skills": [s.value for s in p.required_skills],
         "created_at": p.created_at.isoformat(), "updated_at": p.updated_at.isoformat(),
     }
@@ -15,7 +15,7 @@ def project_dict(p: Project) -> dict:
 
 def is_completed(u: User) -> bool:
     p = u.profile
-    return bool(p and u.first_name and u.last_name and p.faculty and p.department and p.grade)
+    return bool(p and u.first_name and u.last_name and p.faculty and p.department and p.grade is not None)
 
 
 def profile_dict(u: User, viewer_id: int) -> dict:
@@ -27,7 +27,7 @@ def profile_dict(u: User, viewer_id: int) -> dict:
         "faculty": p.faculty if p else None, "department": p.department if p else None,
         "grade": p.grade if p else None, "about": p.about if p else None,
         "career_goals": p.career_goals if p else None,
-        "github_url": p.github_url if p else None, "linkedin_url": p.linkedin_url if p else None,
+        "linkedin_url": p.linkedin_url if p else None,
         "contact_visible": p.contact_visible if p else True, "profile_visible": p.profile_visible if p else True,
         "completed": is_completed(u),
     }
@@ -41,15 +41,13 @@ def profile_dict(u: User, viewer_id: int) -> dict:
     return d
 
 
-def student_card(u: User, match: dict | None) -> dict:
-    p = u.profile
+def student_card(u: User, match: dict | None, matches: list[dict]) -> dict:
+    """Sade kart: yalnızca mevcut kullanıcıyla (öneri) veya sorguyla (arama) eşleşen alanlar (Ek B-10)."""
     d = profile_dict(u, -1)
     return {
         "user_id": u.id, "first_name": u.first_name, "last_name": u.last_name,
         "faculty": d["faculty"], "department": d["department"], "grade": d["grade"],
-        "about": (p.about[:140] if p and p.about else None),
-        "interests": d["interests"][:4], "technologies": d["technologies"][:5], "skills": d["skills"][:3],
-        "collab": d["collab"], "email": d["email"], "match": match,
+        "email": d["email"], "matches": matches, "match": match,
     }
 
 

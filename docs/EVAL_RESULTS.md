@@ -1,6 +1,6 @@
 # AI Ölçüm Sonuçları
 
-Tarih: 2026-11-28 12:43 · Yöntem: kural/regex + `embedding:paraphrase-multilingual-MiniLM-L12-v2` · Komut: `python -m eval.eval_ai`
+Tarih: 2026-11-28 13:49 · Yöntem: kural/regex + `embedding:paraphrase-multilingual-MiniLM-L12-v2` · Komut: `python -m eval.eval_ai`
 
 > Ölçümler tamamen sentetik, küçük (10 e-posta) ve elle etiketlenmiş bir doğrulama setiyle yapılmıştır. Gerçek kampüs e-postalarındaki başarıyı temsil etmez.
 
@@ -18,7 +18,7 @@ Tarih: 2026-11-28 12:43 · Yöntem: kural/regex + `embedding:paraphrase-multilin
 | E-postada olmayan alanların null dönmesi (uydurmama) | 17/17 |
 
 - Özetin orijinale göre ortalama kısalma oranı: **%19**
-- Analiz süresi (e-posta başına): ortalama **48 ms**, en fazla 138 ms
+- Analiz süresi (e-posta başına): ortalama **55 ms**, en fazla 161 ms
 
 ## Eşleştirme, arama ve sıralama (seed verisi üzerinde)
 
@@ -29,8 +29,8 @@ Tarih: 2026-11-28 12:43 · Yöntem: kural/regex + `embedding:paraphrase-multilin
 | Beklenen öğrencilerin ilk 5 öneride bulunma oranı | 6/6 |
 | 'React Native' araması: beklenen öğrenciler | 9/9 (fazladan: 0) |
 | Türkçe alfabetik sıralama doğru mu | Evet |
-| Kişiselleştirilmiş duyuru isteği ortalama süre | 123 ms (30 duyuru) |
-| Network öneri isteği ortalama süre | 295 ms (25 öğrenci) |
+| Kişiselleştirilmiş duyuru isteği ortalama süre | 139 ms (30 duyuru) |
+| Network öneri isteği ortalama süre | 342 ms (25 öğrenci) |
 
 ## Hatalı çıkarımlar
 

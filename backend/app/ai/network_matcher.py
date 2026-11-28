@@ -3,8 +3,10 @@ from .embedding_service import embeddings
 from .profile_text import PView, join
 
 WEIGHTS = {"interests": 0.25, "technologies": 0.25, "projects": 0.20, "skills": 0.15, "learning": 0.10, "hobbies": 0.05}
-OPEN = {"Proje tekliflerine açığım", "Ekip arkadaşı arıyorum", "Bilgimi paylaşabilirim", "Öğrenmeye açığım"}
-BUSY = "Şu anda müsait değilim"
+from ..vocab import COLLAB_OPTIONS, NOT_OPEN
+
+OPEN = set(COLLAB_OPTIONS) - {NOT_OPEN}
+BUSY = NOT_OPEN
 
 
 def _sem(cos: float) -> float:
@@ -95,7 +97,7 @@ def match(me: PView, other: PView, vecs_me: dict, vecs_other: dict) -> dict:
     if not reasons:
         reasons.append("Profilleriniz anlamsal olarak benzer (embedding benzerliği).")
     if BUSY in collab:
-        reasons.append("Not: şu anda müsait olmadığını belirtmiş.")
+        reasons.append("Not: şu anda iş birliğine açık olmadığını belirtmiş.")
     return {
         "score": round(min(100.0, score), 1),
         "kind": kind,

@@ -43,17 +43,15 @@ export default function Network() {
             {q ? <Pressable onPress={() => setQ('')} style={{ position: 'absolute', right: 12 }} hitSlop={10}>
               <Text style={{ fontSize: 18, color: C.muted }}>✕</Text></Pressable> : null}
           </View>
-          <Text style={{ color: C.muted, fontSize: 12, marginTop: S.sm }}>
-            {searching
-              ? `"${q.trim()}" için anahtar kelime sonuçları · ad-soyada göre alfabetik${items ? ` · ${items.length} öğrenci` : ''}`
-              : '✨ Profiline göre yapay zekâ önerileri · ortak ilgi alanları ve tamamlayıcı yetkinlikler'}
-          </Text>
+          {searching && items ? (
+            <Text style={{ color: C.muted, fontSize: 13, marginTop: S.sm, fontWeight: '600' }}>{items.length} sonuç bulundu</Text>
+          ) : null}
         </View>
       }
       renderItem={({ item }) => <StudentCard s={item} />}
       ListEmptyComponent={error ? <ErrorState message={error} onRetry={() => load(q)} /> : !items ? <Loading />
         : <EmptyState icon="🔍" title={searching ? 'Sonuç bulunamadı' : 'Henüz öneri yok'}
-            text={searching ? `"${q.trim()}" ile eşleşen öğrenci yok. Farklı bir anahtar kelime dene.` : 'Profiline ilgi alanı ve teknoloji ekle.'} />}
+            text={searching ? 'Farklı bir anahtar kelime dene.' : 'Profiline ilgi alanı ve teknoloji ekle.'} />}
     />
   );
 }

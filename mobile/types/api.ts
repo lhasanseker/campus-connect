@@ -9,10 +9,10 @@ export interface Project {
 export interface Profile {
   user_id: number; first_name: string; last_name: string; email: string | null;
   faculty: string | null; department: string | null; grade: number | null;
-  about: string | null; career_goals: string | null; github_url: string | null; linkedin_url: string | null;
+  about: string | null; career_goals: string | null; linkedin_url: string | null;
   contact_visible: boolean; profile_visible: boolean; completed: boolean;
   interests: string[]; hobbies: string[]; skills: string[]; abilities: string[]; technologies: string[];
-  learning: string[]; opportunities: string[]; languages: string[]; collab: string[];
+  learning: string[]; languages: string[]; collab: string[];
   projects: Project[];
 }
 
@@ -41,10 +41,13 @@ export interface NetworkMatch {
   complementary: string[]; similar_projects: string[];
 }
 
+export type MatchType = 'interest' | 'technology' | 'skill' | 'ability' | 'hobby' | 'learning' | 'complementary' | 'project' | 'academic';
+export interface CardMatch { type: MatchType; value: string }
+
+/** Sade öğrenci kartı: yalnızca eşleşen alanlar (öneride mevcut kullanıcıyla, aramada sorguyla) */
 export interface StudentCard {
   user_id: number; first_name: string; last_name: string; faculty: string | null; department: string | null;
-  grade: number | null; about: string | null; interests: string[]; technologies: string[]; skills: string[];
-  collab: string[]; email: string | null; match: NetworkMatch | null;
+  grade: number | null; email: string | null; matches: CardMatch[]; match: NetworkMatch | null;
 }
 
 export interface AuthResponse {

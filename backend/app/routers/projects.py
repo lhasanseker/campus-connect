@@ -14,6 +14,8 @@ def _apply(p: Project, data: dict):
     for f in ("title", "description", "status", "url", "looking_for_teammates"):
         if f in data and (data[f] is not None or f == "url"):
             setattr(p, f, data[f].strip() if isinstance(data[f], str) else data[f])
+    if p.status == "idea":
+        p.url = None  # Fikir aşamasındaki projede bağlantı tutulmaz (Ek B-9)
     if data.get("technologies") is not None:
         p.technologies[:] = [ProjectTechnology(value=v) for v in data["technologies"]]
     if data.get("required_skills") is not None:

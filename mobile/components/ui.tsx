@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle,
+  ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle,
 } from 'react-native';
+import { matchesQuery } from '../constants/academics';
 import { C, R, S, avatarColor } from '../constants/theme';
 
 export function notify(title: string, msg?: string) {
@@ -130,26 +131,106 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
   );
 }
 
-/** Hazır seçenekler + serbest ekleme ile çoklu etiket seçici */
-export function TagPicker({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
-  const [custom, setCustom] = useState('');
-  const all = [...options, ...value.filter(v => !options.includes(v))];
-  const toggle = (t: string) => onChange(value.includes(t) ? value.filter(x => x !== t) : [...value, t]);
+/** Yalnızca kullanıcının kendi yazdığı değerler: "Kendin ekle" + kaldırma; boş/tekrar engellenir */
+export function FreeTagInput({ label, value, onChange, placeholder, color = C.primary }: {
+  label: string; value: string[]; onChange: (v: string[]) => void; placeholder?: string; color?: string;
+}) {
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
   const add = () => {
-    const t = custom.trim();
-    if (t && !value.some(v => v.toLocaleLowerCase('tr-TR') === t.toLocaleLowerCase('tr-TR'))) onChange([...value, t]);
-    setCustom('');
+    const t = text.trim().replace(/\s+/g, ' ');
+    if (!t) { setErr('Boş değer eklenemez'); return; }
+    if (t.length > 50) { setErr('En fazla 50 karakter'); return; }
+    if (value.some(v => v.toLocaleLowerCase('tr-TR') === t.toLocaleLowerCase('tr-TR'))) { setErr('Bu değer zaten ekli'); return; }
+    onChange([...value, t]); setText(''); setErr('');
   };
   return (
     <View style={{ marginBottom: S.lg }}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.row}>{all.map(t => <Chip key={t} label={t} active={value.includes(t)} onPress={() => toggle(t)} />)}</View>
-      <View style={{ flexDirection: 'row', gap: S.sm, marginTop: S.sm }}>
-        <TextInput value={custom} onChangeText={setCustom} onSubmitEditing={add} placeholder="Kendin ekle…"
-          placeholderTextColor="#94A3B8" style={[styles.input, { flex: 1, paddingVertical: 8 }]} />
+      {value.length ? (
+        <View style={[styles.row, { marginBottom: S.sm }]}>
+          {value.map(t => (
+            <Pressable key={t} onPress={() => onChange(value.filter(x => x !== t))} accessibilityLabel={`${t} kaldır`}
+              style={[styles.chip, { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color + '14', borderColor: color + '40' }]}>
+              <Text style={{ color, fontSize: 13, fontWeight: '600' }}>{t}</Text>
+              <Text style={{ color, fontSize: 13, fontWeight: '800' }}>×</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: S.sm }}>
+        <TextInput value={text} onChangeText={v => { setText(v); if (err) setErr(''); }} onSubmitEditing={add} blurOnSubmit={false}
+          placeholder={placeholder ? `Kendin ekle… (${placeholder})` : 'Kendin ekle…'} placeholderTextColor="#94A3B8"
+          style={[styles.input, { flex: 1, paddingVertical: 9 }]} />
         <Button title="Ekle" onPress={add} variant="ghost" small />
       </View>
+      {err ? <Text style={[styles.hint, { color: C.danger }]}>{err}</Text> : null}
     </View>
+  );
+}
+
+/** Aranabilir açılır seçim: dokununca liste açılır, yazdıkça Türkçe duyarlı filtrelenir, seçince kapanır */
+export function SearchableSelect<T extends string | number>({ label, options, value, onChange, placeholder, disabled, emptyText }: {
+  label: string; options: { value: T; label: string }[]; value: T | null | undefined; onChange: (v: T) => void;
+  placeholder?: string; disabled?: boolean; emptyText?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const selected = options.find(o => o.value === value);
+  const filtered = options.filter(o => matchesQuery(o.label, query));
+  const close = () => setTimeout(() => { setOpen(false); setQuery(''); }, 180);
+  return (
+    <View style={{ marginBottom: S.md }}>
+      <Text style={styles.label}>{label}</Text>
+      <View>
+        <TextInput
+          value={open ? query : selected?.label ?? ''}
+          onChangeText={t => { setQuery(t); if (!open) setOpen(true); }}
+          onFocus={() => { setOpen(true); setQuery(''); }}
+          onBlur={close}
+          editable={!disabled}
+          placeholder={open && selected ? selected.label : placeholder}
+          placeholderTextColor={open && selected ? C.text : '#94A3B8'}
+          style={[styles.input, { paddingRight: 36 }, open && { borderColor: C.primary }, disabled && { opacity: 0.5 }]}
+        />
+        <Text pointerEvents="none" style={{ position: 'absolute', right: 14, top: 13, color: C.muted }}>{open ? '▲' : '▼'}</Text>
+      </View>
+      {open ? (
+        <View style={styles.dropdown}>
+          <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 220 }}>
+            {filtered.length ? filtered.map(o => (
+              <Pressable key={String(o.value)} onPress={() => { onChange(o.value); setOpen(false); setQuery(''); }}
+                style={({ pressed, hovered }: any) => [styles.option, (pressed || hovered) && { backgroundColor: C.primarySoft },
+                  o.value === value && { backgroundColor: C.primarySoft }]}>
+                <Text style={{ color: o.value === value ? C.primary : C.text, fontWeight: o.value === value ? '700' : '500' }}>{o.label}</Text>
+              </Pressable>
+            )) : <Text style={[styles.option, { color: C.muted }]}>{emptyText ?? 'Eşleşen seçenek yok'}</Text>}
+          </ScrollView>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Ekranın ortasında, arka planı karartılmış onay penceresi */
+export function ConfirmModal({ visible, title, message, confirmText, cancelText, onConfirm, onCancel, onDismiss, loading, error }: {
+  visible: boolean; title: string; message: string; confirmText: string; cancelText: string;
+  onConfirm: () => void; onCancel: () => void; onDismiss: () => void; loading?: boolean; error?: string;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
+      <Pressable style={styles.overlay} onPress={onDismiss}>
+        <Pressable style={styles.modalCard} onPress={() => {}}>
+          <Text style={{ fontSize: 18, fontWeight: '800', color: C.text, textAlign: 'center' }}>{title}</Text>
+          <Text style={{ color: C.muted, marginTop: S.sm, textAlign: 'center', lineHeight: 20 }}>{message}</Text>
+          {error ? <Text style={{ color: C.danger, marginTop: S.md, textAlign: 'center' }}>{error}</Text> : null}
+          <View style={{ flexDirection: 'row', gap: S.sm, marginTop: S.lg }}>
+            <Button title={cancelText} variant="outline" onPress={onCancel} style={{ flex: 1 }} disabled={loading} />
+            <Button title={confirmText} onPress={onConfirm} style={{ flex: 1 }} loading={loading} />
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -167,5 +248,10 @@ export const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: S.xl, gap: S.sm, minHeight: 240 },
   muted: { color: C.muted, fontSize: 14 },
   section: { fontSize: 16, fontWeight: '800', color: C.text },
+  dropdown: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: R.input, marginTop: 4,
+    shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3, overflow: 'hidden' },
+  option: { paddingHorizontal: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  overlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', alignItems: 'center', justifyContent: 'center', padding: S.xl },
+  modalCard: { backgroundColor: C.card, borderRadius: 20, padding: S.xl, width: '100%', maxWidth: 380 },
   score: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4, alignItems: 'center', minWidth: 62 },
 });

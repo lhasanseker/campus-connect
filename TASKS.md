@@ -34,3 +34,15 @@
 - [x] Kategori filtresi
 - [x] Hazır e-posta konu/taslak (mailto, kullanıcı onayıyla)
 - [x] Başlatma scripti (start.ps1)
+
+## v2 Arayüz/İşlev Güncellemeleri (PROJECT.md Ek B) — hepsi doğrulandı
+- [x] Duyurular: başvuru bağlantısı bölümü kaldırıldı, orijinal e-postada tıklanabilir bağlantılar, açıklama metinleri kaldırıldı
+- [x] Aranabilir fakülte / fakülteye bağlı bölüm / sınıf (Hazırlık–6) seçimi (+ akademik veri seti)
+- [x] Kişisel etiketler yalnızca "Kendin ekle" (ekle/kaldır, boş/tekrar engeli)
+- [x] Fırsat tercihleri UI + eşleştirmeden kaldırıldı, ağırlıklar yeniden dağıtıldı
+- [x] İş birliği: 12 sabit seçenek, "açık değilim" dışlayıcı (frontend + backend)
+- [x] GitHub alanı kaldırıldı
+- [x] Kaydedilmemiş değişiklik modalı (Kaydet/Vazgeç, geri alınan değişiklikte uyarı yok)
+- [x] Kompakt profil görünümü (ortak bileşen)
+- [x] Proje formu: placeholder, duruma bağlı bağlantı (frontend + backend), serbest teknoloji/yetkinlik
+- [x] Network: sade kartlar (yalnızca eşleşen alanlar), "N sonuç bulundu"

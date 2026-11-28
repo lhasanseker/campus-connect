@@ -12,7 +12,7 @@ export default function MyProfile() {
   if (!profile) return <Loading />;
   return (
     <ScrollView contentContainerStyle={{ padding: S.lg, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
-      <ProfileView p={profile} own contact={<Button title="✎ Profili düzenle" onPress={() => router.push('/profile/edit')} />} />
+      <ProfileView p={profile} own actions={<Button title="✎ Profili düzenle" onPress={() => router.push('/profile/edit')} />} />
       <View style={{ marginTop: S.xl }}>
         <Button title="Çıkış yap" variant="danger" onPress={async () => { if (await confirmAsk('Çıkış', 'Çıkış yapmak istiyor musun?')) logout(); }} />
       </View>

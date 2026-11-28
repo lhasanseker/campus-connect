@@ -5,7 +5,7 @@ from ..models import User
 from ..text_utils import norm
 
 TAG_FIELDS = {"interests": "interest", "hobbies": "hobby", "skills": "skill", "abilities": "ability",
-              "technologies": "technology", "learning": "learning", "opportunities": "opportunity",
+              "technologies": "technology", "learning": "learning",
               "languages": "language", "collab": "collab"}
 
 

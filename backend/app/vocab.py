@@ -92,3 +92,14 @@ TAG_ALIASES = {
     "Sunum hazırlama": ["sunum"],
     "Liderlik": ["liderlik"],
 }
+
+# İş birliği durumu — yalnızca bu sabit seçenekler (PROJECT.md Ek B-5)
+COLLAB_OPTIONS = [
+    "Proje tekliflerine açığım", "Ekip arkadaşı arıyorum", "Yeni bir projeye katılmak istiyorum",
+    "Akademik iş birliğine açığım", "Öğrenmeye açığım", "Öğretmeye açığım", "Mentorluk almaya açığım",
+    "Mentorluk vermeye açığım", "Bilgi ve deneyim paylaşmaya açığım", "Yarışma ve hackathon ekibi arıyorum",
+    "Sosyal etkinliklere açığım", "Şu anda iş birliğine açık değilim",
+]
+NOT_OPEN = "Şu anda iş birliğine açık değilim"
+# Eski değer → yeni değer (mevcut veritabanı için veri kaybı olmadan geçiş)
+COLLAB_MIGRATION = {"Bilgimi paylaşabilirim": "Bilgi ve deneyim paylaşmaya açığım", "Şu anda müsait değilim": NOT_OPEN}

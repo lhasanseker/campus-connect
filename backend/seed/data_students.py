@@ -5,7 +5,7 @@ IIBF = "İktisadi ve İdari Bilimler Fakültesi"
 FEN = "Fen-Edebiyat Fakültesi"
 GST = "Güzel Sanatlar ve Tasarım Fakültesi"
 OPEN, TEAM, LEARN, SHARE, BUSY = ("Proje tekliflerine açığım", "Ekip arkadaşı arıyorum", "Öğrenmeye açığım",
-                                  "Bilgimi paylaşabilirim", "Şu anda müsait değilim")
+                                  "Bilgi ve deneyim paylaşmaya açığım", "Şu anda iş birliğine açık değilim")
 
 
 def S(first, last, fac, dept, grade, about, interests, hobbies, skills, abilities, tech, learning, opps, langs,

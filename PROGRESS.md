@@ -1,7 +1,7 @@
 # PROGRESS — gerçek durum
 
 **Aktif aşama:** 5 — Entegrasyon, test, sunuma hazırlık
-**Aktif görev:** Son uçtan uca doğrulama ve commit (P0 + P1 tamam; büyük yeni özellik yok)
+**Aktif görev:** Yok — v2 güncellemeleri tamamlandı ve doğrulandı. Sıradaki: gerçek telefonda Expo Go testi (kullanıcı), sunum provası
 **Son güvenli commit:** `git log --oneline -1` ile bakın (bu dosya her commit'te güncellenir)
 **AI modeli:** `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers 5.x, torch 2.15 CPU, HF cache'de; `HF_HUB_OFFLINE=1` varsayılan)
 **Alternatif AI:** Yerel LLM yok. E-posta analizi = regex/kural + embedding extractive özet + embedding/anahtar kelime zero-shot kategori. Model yüklenemezse otomatik TF-IDF (char n-gram) yedeği.
@@ -15,8 +15,11 @@
 - Mobil (Expo SDK 58, Expo Router): giriş, kayıt, onboarding, 2 sekme + sağ üst avatar, duyurular (Kişiselleştirilmiş/Tümü, kategori filtresi, kaydet, okundu, acil/süresi geçmiş etiketi), detay + orijinal e-posta + skor dağılımı, kaydedilenler, network (öneri + arama), öğrenci profili, mailto + kopyala + hazır taslak, profilim, profil düzenleme, proje ekle/düzenle/sil, çıkış
 - `start.ps1`, `DEMO.md`, `docs/EVAL_RESULTS.md`
 
+## v2 (PROJECT.md Ek B) — tamamlandı
+- Headless Chrome E2E (yeni Metro paketi): fakülte araması ("m"→Mimarlık+Mühendislik, "müh"→yalnız Mühendislik), fakülte değişince bölüm temizleme, Tıp bölüm filtresi, Hazırlık/6. sınıf, serbest etiket tekrar engeli, kaydedilmemiş değişiklik modalı (Vazgeç ve Kaydet yolları, geri alınan değişiklikte uyarı yok), proje bağlantısı görünürlüğü, "9 sonuç bulundu", sade kartlar, GitHub/fırsat yok — hepsi geçti.
+
 ## Son test sonuçları
-- `pytest`: **16/16 geçti** (backend)
+- `pytest`: **19/19 geçti** (backend, v2 testleri dahil)
 - `npx tsc --noEmit`: hatasız · `expo export --platform web`: başarılı
 - Headless Chrome E2E (Expo Web + gerçek backend): giriş, kişiselleştirilmiş/tümü, network, "React Native" araması (9 sonuç, doğru Türkçe sıra), öğrenci profili, detay, demo e-posta aktarma (S1), profile Robotik+Arduino ekleme → 3 yeni robotik duyuru + network değişimi (S3), yeni kayıt → onboarding → proje ekleme (S6). Konsol hatası yok.
 - AI ölçüm: bkz. `docs/EVAL_RESULTS.md` (10 e-postalık sentetik set: tarih/saat/son başvuru/konum 10/10, kategori 9/10, uydurmama 17/17; eşleştirme 8/8, 6/6, öneri 6/6)

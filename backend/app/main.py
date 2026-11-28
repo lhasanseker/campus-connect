@@ -17,6 +17,7 @@ logging.basicConfig(level=logging.INFO)
 async def lifespan(app: FastAPI):
     embeddings.load()
     Base.metadata.create_all(engine)
+    _migrate_collab()
     if AUTO_SEED:
         with SessionLocal() as db:
             empty = db.query(User).first() is None
@@ -24,6 +25,16 @@ async def lifespan(app: FastAPI):
             from seed.seed import run_seed
             run_seed()
     yield
+
+
+def _migrate_collab():
+    """Eski iş birliği değerlerini yeni sabit seçeneklere taşır (veri kaybı yok, idempotent)."""
+    from .models import ProfileTag
+    from .vocab import COLLAB_MIGRATION
+    with SessionLocal() as db:
+        for t in db.query(ProfileTag).filter(ProfileTag.tag_type == "collab", ProfileTag.value.in_(list(COLLAB_MIGRATION))):
+            t.value = COLLAB_MIGRATION[t.value]
+        db.commit()
 
 
 app = FastAPI(title="CampusConnect AI API", version="1.0", lifespan=lifespan,

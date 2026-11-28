@@ -185,3 +185,18 @@ Bu ek gereksinimleri değiştirmez; yalnızca ortam incelemesi sonucunda seçile
 2. **Embedding modeli:** `paraphrase-multilingual-MiniLM-L12-v2` (CPU). Yedek: TF-IDF (karakter n-gram) + cosine; aktif mod `/health` yanıtında ve uygulamada görünür.
 3. **E-posta alan adı:** varsayılan `ogr.kampus.test` (`.test` ayrılmış TLD → gerçek bir üniversiteye ait olamaz), `.env` ile değiştirilebilir.
 4. **Demo endpoint:** yalnızca `DEMO_MODE=true` iken kayıtlıdır; kapalıyken route hiç oluşmaz.
+
+---
+
+## Ek B — Kesinleşmiş Arayüz/İşlev Güncellemeleri (v2, 2026-11-28) — önceki maddeleri GEÇERSİZ KILAR
+
+1. **Duyurular:** Başvuru bağlantısı bölümü yok (alan backend'de analiz edilir ama gösterilmez). Orijinal e-postadaki bağlantılar tıklanabilir. "Analiz: …", "AI eksik bilgi uydurmaz", "Profiline göre …" gibi açıklama metinleri yok. Uydurmama davranışı korunur.
+2. **Fakülte / bölüm / sınıf:** aranabilir açılır seçim (yazdıkça Türkçe duyarlı filtre, kelime başı eşleşme). Bölümler fakülteye göre filtrelenir; fakülte değişince geçersiz bölüm temizlenir. Sınıf: Hazırlık (0), 1–6. sınıf (Tıp vb. 6 yıllık programlar). Veri seti: `mobile/constants/academics.ts`.
+3. **Kişisel etiketler** (ilgi, hobi, yetkinlik, yetenek, teknoloji, öğrenmek istediklerim, yabancı diller): hazır öneri YOK; yalnızca "Kendin ekle" + kaldırma; boş/tekrar eklenmez.
+4. **Fırsat tercihleri tamamen kaldırıldı** (UI + eşleştirme). Yeni duyuru ağırlıkları: ilgi .30, yetkinlik+teknoloji .30, akademik .20, projeler .12, kariyer/öğrenme .08.
+5. **İş birliği durumu:** yalnızca sabit 12 seçenek (çoklu); "Şu anda iş birliğine açık değilim" diğerleriyle birlikte seçilemez (frontend + backend 422).
+6. **GitHub profil alanı kaldırıldı** (LinkedIn ve proje bağlantısı kalır).
+7. **Profil düzenleme:** kaydedilmemiş değişiklikte ortada modal: "Kaydedilmemiş değişiklikler" / "Profilinizde yaptığınız değişiklikleri henüz kaydetmediniz." / Kaydet · Vazgeç. Değişiklik yoksa veya geri alındıysa uyarı yok.
+8. **Profil görüntüleme:** kompakt, metin ağırlıklı "Başlık: a, b, c" satırları, kategori renkli metin; boş alan gösterilmez; projeler ayrı bölüm; kendi/başka profil ortak bileşen.
+9. **Proje formu:** başlık placeholder "Örn. Bitirme Tezi"; bağlantı yalnızca Geliştirme/Tamamlandı'da görünür; Fikir aşamasında bağlantı kaydedilmez (backend de `url=null` yapar); teknoloji ve aranan yetkinlik yalnızca "Kendin ekle".
+10. **Network:** açıklama metinleri yok; arama yapılınca yalnızca "N sonuç bulundu". Kart: avatar, ad-soyad, bölüm·sınıf, yalnızca mevcut kullanıcıyla (öneri) veya sorguyla (arama) eşleşen renkli alanlar, Profili Gör, E-posta ile Ulaş. Eşleşmeler backend'de dinamik üretilir (`StudentCard.matches`).

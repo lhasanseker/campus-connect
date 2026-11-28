@@ -40,5 +40,5 @@ export const CATEGORY_COLORS: Record<string, string> = {
   'Genel üniversite duyuruları': '#64748B',
 };
 
-export const GRADE_LABEL: Record<number, string> = { 1: '1. sınıf', 2: '2. sınıf', 3: '3. sınıf', 4: '4. sınıf', 5: 'Yüksek lisans', 6: 'Doktora' };
+export const GRADE_LABEL: Record<number, string> = { 0: 'Hazırlık', 1: '1. sınıf', 2: '2. sınıf', 3: '3. sınıf', 4: '4. sınıf', 5: '5. sınıf', 6: '6. sınıf' };
 export const STATUS_LABEL: Record<string, string> = { idea: 'Fikir aşamasında', in_progress: 'Geliştirme aşamasında', done: 'Tamamlandı' };

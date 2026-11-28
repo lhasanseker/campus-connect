@@ -12,17 +12,17 @@ Diğer tüm sentetik hesapların şifresi de `Demo1234!` (ör. `mert.kaya@…`, 
 5. Uygunluk: Tümü'nde "Yazılım Stajı Programı" kartında "⚠ Yalnızca 4. sınıf" uyarısı var; 3. sınıf Elif'in kişiselleştirilmiş akışında yok.
 
 ## 2. Dinamik kişiselleştirme (Senaryo 3)
-1. Sağ üst avatar → **Profili düzenle** → İlgi alanlarına **Robotik**, teknolojilere **Arduino**, fırsatlara **Yarışma** → Kaydet.
+1. Sağ üst avatar → **Profili düzenle** → İlgi alanlarına "Kendin ekle" ile **Robotik**, teknolojilere **Arduino** yazıp ekleyin → Kaydet. (Kaydetmeden geri dönerseniz "Kaydedilmemiş değişiklikler" uyarısı çıkar.)
 2. Kişiselleştirilmiş: "Arduino ile Robotik Atölyesi", "Teknofest Robotik…" ve aktarıldıysa "Otonom Robot Yarışması" yeni olarak görünür.
 3. Network: Kerem, Mert, Emre gibi Arduino/robotik öğrencileri öneriler arasında belirir ("İkiniz de Robotik, Arduino ile ilgileniyorsunuz").
 
 ## 3. Keşif ve iletişim (Senaryo 4–5)
-1. Network → arama: **React Native** → 9 öğrenci Türkçe alfabetik sırada: Ahmet, Can, Çağla, İrem, Kerem, Melis, Ömer, Şule, Umut.
+1. Network → arama: **React Native** → "9 sonuç bulundu"; Türkçe alfabetik: Ahmet, Can, Çağla, İrem, Kerem, Melis, Ömer, Şule, Umut. Kartlarda yalnızca sorguyla eşleşen alanlar görünür.
 2. **Profili Gör** → yetkinlikler, projeler, aranan ekip arkadaşları.
 3. **✉ E-posta ile Ulaş** → cihazın e-posta uygulaması hazır konu/taslakla açılır (otomatik gönderim yok). Açılamazsa adres panoya kopyalanır; **Kopyala** butonu da var.
 
 ## 4. Tamamlayıcı yetkinlik
-Network önerilerinin başında **🧩 Tamamlayıcı yetkinlik** etiketli Hakan ve Can: "Projen için ihtiyaç duyduğun Backend geliştirme, Laravel, REST API yetkinliklerine sahip."
+Network önerilerinin başında Hakan ve Can; kartlarında yeşil **🧩 Backend geliştirme, 🧩 Laravel, 🧩 REST API** (Elif'in projesinin aradığı yetkinlikler) ve ortak ilgi alanları. Kartlar yalnızca eşleşen alanları gösterir.
 
 ## 5. Profil ve proje (Senaryo 6)
 Profilim → **+ Proje Ekle** → başlık, teknoloji, "Ekip arkadaşı arıyorum" → kaydet; projeye dokunup düzenle/sil.
