@@ -35,8 +35,8 @@ def run_seed(reset: bool = False):
         for s in STUDENTS:
             u = User(first_name=s["first"], last_name=s["last"], email=email_for(s["first"], s["last"]), password_hash=pw_hash)
             u.profile = Profile(faculty=s["faculty"], department=s["department"], grade=s["grade"], about=s["about"],
-                                career_goals=s["career"], contact_visible=True, profile_visible=True,
-                                github_url=f"https://github.com/{s['first'].translate(_TR).lower()}-demo")
+                                career_goals=s["career"], contact_visible=True, profile_visible=True)
+            # Gerçek kişilere ait olabilecek GitHub/LinkedIn bağlantıları bilinçli olarak eklenmez
             for field, ttype in (("interests", "interest"), ("hobbies", "hobby"), ("skills", "skill"),
                                  ("abilities", "ability"), ("technologies", "technology"), ("learning", "learning"),
                                  ("opportunities", "opportunity"), ("languages", "language"), ("collab", "collab")):
