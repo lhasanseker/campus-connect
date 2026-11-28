@@ -1,0 +1,13 @@
+# torch CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+pydantic>=2
+bcrypt
+pyjwt
+python-dotenv
+sentence-transformers
+scikit-learn
+numpy
+pytest
+httpx
