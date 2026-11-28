@@ -45,3 +45,8 @@ cd ..\mobile; npx tsc --noEmit
 ## Yapı
 `backend/` FastAPI + SQLAlchemy + SQLite · `mobile/` Expo SDK 58 + Expo Router + TypeScript · `docs/` mimari, ölçümler
 Proje hafızası: PROJECT.md (gereksinimler) · AGENTS.md (ajan kuralları) · PROGRESS.md (durum) · TASKS.md · API_CONTRACT.md · DECISIONS.md
+
+## Ekip
+Bu proje bir hackathon kapsamında birlikte geliştirildi:
+- [Hasan Şeker](https://github.com/lhasanseker)
+- [Nazire Aygündüz](https://github.com/NazireAygunduz)
