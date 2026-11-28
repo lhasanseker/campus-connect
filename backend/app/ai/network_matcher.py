@@ -47,7 +47,8 @@ def _complement(me: PView, other: PView) -> tuple[list[str], list[str]]:
             from ..text_utils import norm
             if norm(need) in offers:
                 out.append(offers[norm(need)])
-            elif embeddings.mode == "embedding" and sims[i].max() > 0.86:
+            # Kısa terimlerde model "Backend"/"Frontend"i ~0.88 benzer bulur; yalnızca neredeyse eş anlamlıları kabul et
+            elif embeddings.mode == "embedding" and sims[i].max() > 0.93:
                 out.append(offer_names[int(sims[i].argmax())])
     return sorted(set(got_proj)), sorted(set(got_learn) - set(got_proj))
 
@@ -69,7 +70,7 @@ def match(me: PView, other: PView, vecs_me: dict, vecs_other: dict) -> dict:
     proj_hits, learn_hits = _complement(me, other)
     comp_n = len(proj_hits) + 0.5 * len(learn_hits)
     collab = set(other.get("collab"))
-    comp_bonus = min(1.0, comp_n / 2) * (35 if collab & OPEN else 25)
+    comp_bonus = min(1.0, comp_n / 3) * (45 if collab & OPEN else 32)
     kind = "complementary" if (proj_hits or (learn_hits and comp_bonus >= 15)) and comp_bonus >= score * 0.3 else "common"
     score += comp_bonus
     if BUSY in collab:

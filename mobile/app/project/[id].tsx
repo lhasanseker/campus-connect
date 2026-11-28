@@ -32,12 +32,12 @@ export default function ProjectForm() {
       const body = { ...f, url: f.url?.trim() || null };
       isNew ? await api.createProject(body) : await api.updateProject(existing!.id, body);
       await refreshProfile();
-      router.back();
+      router.canGoBack() ? router.back() : router.replace('/profile');
     } catch (e: any) { setError(e.message); } finally { setLoading(false); }
   };
   const remove = async () => {
     if (!(await confirmAsk('Projeyi sil', `"${existing!.title}" silinsin mi?`))) return;
-    try { await api.deleteProject(existing!.id); await refreshProfile(); router.back(); } catch (e: any) { setError(e.message); }
+    try { await api.deleteProject(existing!.id); await refreshProfile(); router.canGoBack() ? router.back() : router.replace('/profile'); } catch (e: any) { setError(e.message); }
   };
 
   return (

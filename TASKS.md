@@ -20,14 +20,14 @@
 - [x] Mobil: demo e-posta aktarma
 - [x] Mobil: network öneriler + arama + öğrenci profili + mailto/kopyala
 - [x] Mobil: kendi profilim, profil düzenleme, proje ekle/düzenle/sil
-- [ ] Uçtan uca demo senaryoları doğrulama
+- [x] Uçtan uca demo senaryoları doğrulama (headless Chrome + Expo Web; gerçek telefonda test edilmedi)
 
 ## P1
 - [x] Tamamlayıcı yetkinlik eşleştirmesi 
 - [x] Kaydedilen duyurular 
 - [x] Okundu/okunmadı 
 - [x] Acil / süresi geçmiş etiketleri, son tarih önceliği
-- [ ] AI ölçüm scripti + sonuçlar
+- [x] AI ölçüm scripti + sonuçlar (docs/EVAL_RESULTS.md)
 
 ## P2
 - [x] Tekrarlanan duyuru tespiti (backend, embedding ≥0.92)

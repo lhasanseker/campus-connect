@@ -14,3 +14,8 @@
 | D10 | Network önerileri istek anında hesaplanır; embedding'ler bellekte metin-hash önbelleğinde | 30 öğrenci için hızlı; profil değişince otomatik yeni hash |
 | D11 | Arama AI kullanmaz; Türkçe normalize + Türkçe alfabe sıralaması | Gereksinim 9.3 |
 | D12 | Token: native SecureStore, web localStorage | Expo Web demo yedeği |
+| D13 | Tamamlayıcı yetkinlikte yalnızca normalize tam eşleşme veya cos > 0.93; bonus = min(1, n/3)·45 | Model "Backend"↔"Frontend" 0.88 benzer buldu → yanlış gerekçe üretiyordu |
+| D14 | `HF_HUB_OFFLINE=1` varsayılan | Demo sırasında internet gerektirmesin (model önbellekte) |
+| D15 | Kişiselleştirilmiş akış: eşik 38, son başvurusu geçmişler ve tekrarlar hariç, ≤7 gün kalanlara +8 | Gereksinim 7.2/7.7; eşik seed verisinde elle denenerek seçildi |
+| D16 | Mobil tek `ui.tsx` bileşen dosyası, ek UI kütüphanesi yok; tab ikonları emoji | Bağımlılık ve kurulum süresi |
+| D17 | Embedding önbelleği yalnızca bellekte (DB tablosu yok) | 30 duyuru + 26 profil birkaç saniyede yeniden hesaplanıyor |

@@ -1,30 +1,43 @@
 # PROGRESS — gerçek durum
 
-**Aktif aşama:** 3 — Mobil uygulama
-**Aktif görev:** Mobil: tema, API katmanı, oturum, auth ekranları, sekmeler
-**Son güvenli commit:** `2147872` PHASE 0
-**AI modeli:** `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers, CPU) — yerel LLM yok (DECISIONS D1-D4)
-**Alternatif AI:** E-posta analizi regex/kural + embedding extractive özet + zero-shot kategori; model yüklenemezse TF-IDF.
+**Aktif aşama:** 5 — Entegrasyon, test, sunuma hazırlık
+**Aktif görev:** Son uçtan uca doğrulama ve commit (P0 + P1 tamam; büyük yeni özellik yok)
+**Son güvenli commit:** `git log --oneline -1` ile bakın (bu dosya her commit'te güncellenir)
+**AI modeli:** `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers 5.x, torch 2.15 CPU, HF cache'de; `HF_HUB_OFFLINE=1` varsayılan)
+**Alternatif AI:** Yerel LLM yok. E-posta analizi = regex/kural + embedding extractive özet + embedding/anahtar kelime zero-shot kategori. Model yüklenemezse otomatik TF-IDF (char n-gram) yedeği.
 
-## Tamamlanan
-- Ortam doğrulandı (Python 3.12 venv, torch 2.15 CPU, ST modeli indirildi; Expo SDK 58 iskelet, tsc + web export OK)
-
-## Eksik
-- Tüm backend ve mobil özellikleri (bkz. TASKS.md)
-
-## Bilinen hatalar
-- Yok
+## Tamamlanan (doğrulandı)
+- Backend: kayıt/giriş (alan adı `ogr.kampus.test`, bcrypt, JWT), profil GET/PUT, başka profil (iletişim görünürlüğü), proje CRUD + sahiplik (403)
+- AI: e-posta analizörü, duyuru eşleştirme (ağırlıklar PROJECT.md §10.3, uygunluk ayrı), network eşleştirme (§10.4 + tamamlayıcı), tekrar tespiti (embedding ≥0.92)
+- Arama: Türkçe normalize + Türkçe alfabetik; kendisi ve gizli profiller hariç
+- Demo: `/demo/emails/samples`, `/demo/emails/import` (yalnızca DEMO_MODE) + mobil demo ekranı
+- Sentetik veri: 26 öğrenci, 18 proje, 30 e-posta (+4 demo posta kutusu) — `backend/seed/`
+- Mobil (Expo SDK 58, Expo Router): giriş, kayıt, onboarding, 2 sekme + sağ üst avatar, duyurular (Kişiselleştirilmiş/Tümü, kategori filtresi, kaydet, okundu, acil/süresi geçmiş etiketi), detay + orijinal e-posta + skor dağılımı, kaydedilenler, network (öneri + arama), öğrenci profili, mailto + kopyala + hazır taslak, profilim, profil düzenleme, proje ekle/düzenle/sil, çıkış
+- `start.ps1`, `DEMO.md`, `docs/EVAL_RESULTS.md`
 
 ## Son test sonuçları
-- Embedding: warm load 5.8 sn, encode 3 cümle 33 ms, benzerlik robotik↔robotik 0.63 / robotik↔kitap 0.19
-- Mobil tsc OK, expo export web OK
+- `pytest`: **16/16 geçti** (backend)
+- `npx tsc --noEmit`: hatasız · `expo export --platform web`: başarılı
+- Headless Chrome E2E (Expo Web + gerçek backend): giriş, kişiselleştirilmiş/tümü, network, "React Native" araması (9 sonuç, doğru Türkçe sıra), öğrenci profili, detay, demo e-posta aktarma (S1), profile Robotik+Arduino ekleme → 3 yeni robotik duyuru + network değişimi (S3), yeni kayıt → onboarding → proje ekleme (S6). Konsol hatası yok.
+- AI ölçüm: bkz. `docs/EVAL_RESULTS.md` (10 e-postalık sentetik set: tarih/saat/son başvuru/konum 10/10, kategori 9/10, uydurmama 17/17; eşleştirme 8/8, 6/6, öneri 6/6)
+
+## Eksik / bilinmeyen
+- **Expo Go ile gerçek telefonda test edilmedi** (kampüs Wi-Fi izolasyonu riski → Expo Web yedeği hazır)
+- Özetler extractive; kısa e-postalarda kısalma oranı düşük (~%19)
+- Yalnızca sentetik veriyle ölçüldü; ölçüm seti kurallar ayarlanırken görüldü (iyimser olabilir)
+
+## Bilinen hatalar
+- "Akademik Takvim Değişikliği" gibi "akademik" kelimeli genel duyurular "Akademik projeler" kategorisine düşebiliyor
+- Konum çıkarımı, cümle başındaki büyük harfli kelimeyi bazen konuma dahil edebilir
 
 ## Çalıştırma
-Bkz. README.md
+`.\start.ps1 -Web -Reset` — ayrıntı README.md. Demo öncesi mutlaka `-Reset` (E2E testleri demo hesabının profilini değiştirir).
 
 ## Devam eden değişiklikler
-- Yok
+- Yok (çalışma ağacı commit'li olmalı; `git status` kontrol edin)
 
 ## Ajan devri notları
 - Ev dizini (C:\Users\hasan) ayrı bir git deposu; proje kendi deposunda: `campus-connect/.git`.
-- venv OneDrive dışında; yeni venv kurma, mevcut olanı kullan.
+- venv OneDrive dışında; yeniden kurmayın. Backend'i yeniden başlatmadan kod değişiklikleri yüklenmez (`--reload` kullanılmıyor).
+- Analizör değişirse `python -m seed.seed --reset` ile DB'yi yeniden üretin, sonra `pytest` ve `python -m eval.eval_ai`.
+- Kısa terimlerde embedding "Backend"/"Frontend"i 0.88 benzer buluyor → tamamlayıcı eşleşmede eşik 0.93 (DECISIONS D13).

@@ -121,7 +121,7 @@ announcements(id PK, email_id FK UNIQUE, title, summary, category, sender,
               analysis_method, analysis_ms, created_at)
 saved_announcements(user_id, announcement_id, saved_at)  PK(user_id, announcement_id)
 announcement_reads(user_id, announcement_id, read_at)    PK(user_id, announcement_id)
-embedding_cache(text_hash PK, model, dim, vector BLOB)
+(embedding önbelleği bellekte tutulur — DECISIONS D17)
 ```
 
 Sadeleştirmeler: profil zorunlu alanları `profiles`'ta, tüm çoklu alanlar tek `profile_tags` tablosunda. Network önerileri tabloya yazılmaz, istekte hesaplanır (30 öğrenci için ms düzeyinde).

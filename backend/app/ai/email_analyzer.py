@@ -29,7 +29,7 @@ RE_URL = re.compile(r"https?://[^\s<>()\"']+")
 DEADLINE_KW = ["son başvuru", "son gün", "son tarih", "başvurular", "başvuru tarihi", "başvuru süresi",
                "kadar", "sona er", "teslim", "kayıtlar", "kayıt için", "başvurunuzu"]
 LOC_KW = ["blok", "salon", "amfi", "derslik", "laboratuvar", "kütüphane", "bina", "fuaye",
-          "oditoryum", "merkezi", "kongre", "sahne", "spor salonu", "kafeterya", "yerleşke", "sınıfı"]
+          "oditoryum", "merkezi", "kongre", "konferans", "lab", "sahne", "spor salonu", "kafeterya", "yerleşke", "sınıfı"]
 ONLINE_KW = {"zoom": "Çevrimiçi (Zoom)", "teams": "Çevrimiçi (Microsoft Teams)", "google meet": "Çevrimiçi (Google Meet)",
              "çevrimiçi": "Çevrimiçi", "online": "Çevrimiçi"}
 REQ_KW = ["gno", "not ortalaması", "ortalama", "en az", "şart", "gerekmektedir", "gereklidir", "zorunlu",
@@ -108,6 +108,12 @@ def _strip_case(tok: str) -> str:
     return tok
 
 
+def _is_code(t: str) -> bool:
+    """Salon/derslik kodu: K3-45, 104, Lab-3'te, 1'de, Z-12"""
+    core = re.split(r"['’]", t.rstrip(",.;"))[0]
+    return bool(core) and len(core) <= 8 and any(ch.isdigit() for ch in core) and not re.search(r"\d[:.]\d", core)
+
+
 def _is_loc_tok(t: str) -> bool:
     tl = tr_lower(t)
     return t[:1].isupper() and any(tl.startswith(k) for k in LOC_KW)
@@ -143,8 +149,10 @@ def _find_location(text: str, sender: str | None = None) -> str | None:
             k_end = i
             while k_end + 1 < len(toks) and not re.search(r"['’,.]$", toks[k_end]) \
                     and not re.search(r"(nda|nde|da|de|ta|te)$", tr_lower(toks[k_end])) \
-                    and (re.match(r"^[A-ZÇĞİÖŞÜ]?\d[\w\-]*[,.]?$|^[A-Z]-?\d", toks[k_end + 1]) or _is_loc_tok(toks[k_end + 1])):
+                    and (_is_code(toks[k_end + 1]) or _is_loc_tok(toks[k_end + 1])):
                 k_end += 1
+            if j == i == 0 and k_end == i:
+                continue  # cümle başındaki tek kelime (ör. "Konferans ...") konum değildir
             span = toks[j:k_end + 1]
             span = [w.rstrip(",.;:") for w in span]
             span[-1] = _strip_case(span[-1])
@@ -281,7 +289,7 @@ def _classify(title: str, text: str) -> tuple[str, float]:
     doc = f"{title}. {text[:600]}"
     vecs = embeddings.encode([doc] + protos)
     sims = vecs[1:] @ vecs[0]
-    low_t, low = norm(title), norm(text)
+    low_t, low = norm(title), norm(f"{title} {text}")
     best, best_sc = GENERAL, -1.0
     for i, n in enumerate(names):
         kw = CATEGORIES[n]["kw"]

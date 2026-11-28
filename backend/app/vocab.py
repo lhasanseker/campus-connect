@@ -18,7 +18,7 @@ CATEGORIES = {
     },
     "Erasmus ve yurt dışı fırsatları": {
         "proto": "Erasmus öğrenim hareketliliği, yurt dışında değişim programı, yaz okulu, uluslararası program",
-        "kw": ["erasmus", "yurt dışı", "yurtdışı", "değişim programı", "hareketlilik", "exchange", "yaz okulu", "uluslararası"],
+        "kw": ["erasmus", "yurt dışı", "yurtdışı", "değişim program", "hareketlilik", "exchange", "yaz okulu", "uluslararası"],
         "opps": ["Erasmus", "Yurt dışı programları"],
     },
     "Eğitim ve sertifika programları": {

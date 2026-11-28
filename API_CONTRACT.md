@@ -59,6 +59,7 @@ type Announcement = {
   received_at: string;
   is_read: boolean; is_saved: boolean;
   deadline_status: "none" | "open" | "soon" | "passed";   // soon = ≤ 7 gün
+  duplicate_of: number | null;       // tekrar eden duyuru ise asıl duyurunun id'si (listelerde gizlenir)
   match: Match | null;               // filter=all'da da hesaplanır (varsa)
 };
 
@@ -138,7 +139,8 @@ Yanıt `200 Profile`. Yan etki: kullanıcının profil embedding önbelleği ge�
 ### Duyurular
 - `GET /announcements?filter=all|personalized&category=<ops.>` → `200 Announcement[]`
   - `all`: `received_at` azalan.
-  - `personalized`: `match.eligible=true` ve (`score ≥ eşik` veya akademik zorunlu) olanlar; sıralama skor + son başvuru yakınlık bonusu. Uygun olmayanlar listeye girmez.
+  - `personalized`: `match.eligible=true` ve (`score ≥ 38` veya bölüm/fakülteye yönelik genel duyuru) olanlar; son başvurusu geçmişler hariç; sıralama skor + son başvuru yakınlık bonusu (≤7 gün +8, ≤21 gün +3). Uygun olmayanlar listeye girmez.
+  - Her iki filtrede de `duplicate_of != null` olan tekrarlar gizlenir.
 - `GET /announcements/saved` → `200 Announcement[]` (kaydetme tarihi azalan)
 - `GET /announcements/{id}` → `200 AnnouncementDetail` · `404`
 - `POST /announcements/{id}/save` → `204` (idempotent) · `DELETE /announcements/{id}/save` → `204`
@@ -152,4 +154,5 @@ Yanıt `200 Profile`. Yan etki: kullanıcının profil embedding önbelleği ge�
 - `POST /demo/emails/import` (Bearer gerekli)
   İstek: `{ "subject": string, "sender": string, "body": string }` **veya** `{ "sample_id": string }` (seed/demo_inbox.json'daki henüz aktarılmamış örnek)
   Yanıt `201`: `{ "email_id": number, "announcement": AnnouncementDetail, "match": Match | null }` — e-posta o anda analiz edilir, sonuç DB'ye yazılır, çağıran kullanıcıya göre eşleşme döner.
-- `GET /demo/emails/samples` → `200 [{ "sample_id": string, "subject": string, "imported": boolean }]`
+- `GET /demo/emails/samples` → `200 [{ "sample_id": string, "subject": string, "sender": string, "imported": boolean }]`
+- Hata: `404` örnek yok, `409` örnek zaten aktarıldı, `400` özel e-postada konu/metin (≥20 karakter) eksik.
